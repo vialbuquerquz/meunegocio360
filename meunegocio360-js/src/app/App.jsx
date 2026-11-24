@@ -6,15 +6,27 @@ import {
   GuardaInicializacao,
   LoginPage,
   RequireAuth,
+  RequireRole,
   SomenteAnonimo,
 } from '../features/auth/index.js'
+import {
+  CadastroEmpresaPage,
+  EmpresaPage,
+  EmpresaProvider,
+  GuardaEmpresa,
+  RequireEmpresa,
+} from '../features/empresa/index.js'
 import { HomePage } from '../features/home/index.js'
 import { ApiError } from '../shared/lib/http.js'
+import { PERFIS } from '../shared/lib/perfis.js'
 import TelaCarregando from '../shared/ui/TelaCarregando.jsx'
+import { AppLayout } from './AppLayout.jsx'
 
 const PaginaNaoEncontrada = lazy(
   () => import('../shared/ui/PaginaNaoEncontrada.jsx'),
 )
+
+const SOMENTE_ADMIN = [PERFIS.ADMIN]
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,6 +41,22 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+/**
+ * Área autenticada (RF-FE-002): sessão (RequireAuth) → empresa resolvida uma vez
+ * (EmpresaProvider + GuardaEmpresa) → layout com a barra de navegação.
+ */
+function AreaAutenticada() {
+  return (
+    <RequireAuth>
+      <EmpresaProvider>
+        <GuardaEmpresa>
+          <AppLayout />
+        </GuardaEmpresa>
+      </EmpresaProvider>
+    </RequireAuth>
+  )
+}
 
 export default function App() {
   return (
@@ -46,14 +74,21 @@ export default function App() {
                     </SomenteAnonimo>
                   }
                 />
-                <Route
-                  path="/"
-                  element={
-                    <RequireAuth>
-                      <HomePage />
-                    </RequireAuth>
-                  }
-                />
+                <Route element={<AreaAutenticada />}>
+                  <Route
+                    path="/empresa/cadastro"
+                    element={
+                      <RequireRole perfis={SOMENTE_ADMIN}>
+                        <CadastroEmpresaPage />
+                      </RequireRole>
+                    }
+                  />
+                  <Route path="/empresa" element={<EmpresaPage />} />
+                  {/* Rotas de negócio: exigem empresa ativa (RequireEmpresa). */}
+                  <Route element={<RequireEmpresa />}>
+                    <Route path="/" element={<HomePage />} />
+                  </Route>
+                </Route>
                 <Route path="*" element={<PaginaNaoEncontrada />} />
               </Routes>
             </Suspense>

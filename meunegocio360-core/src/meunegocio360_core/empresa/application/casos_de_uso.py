@@ -7,7 +7,11 @@ de novo (índices únicos) contra condições de corrida.
 
 import uuid
 
-from meunegocio360_core.empresa.application.comum import EmpresaResumo, FabricaDeUnidadeDeTrabalho
+from meunegocio360_core.empresa.application.comum import (
+    EmpresaResumo,
+    FabricaDeUnidadeDeTrabalho,
+    PaginaDeEmpresas,
+)
 from meunegocio360_core.empresa.domain.empresa import DadosDaEmpresa, Empresa
 from meunegocio360_core.empresa.domain.erros import (
     CnpjDuplicadoError,
@@ -15,7 +19,7 @@ from meunegocio360_core.empresa.domain.erros import (
     EmpresaNaoCadastradaError,
     EmpresaNaoEncontradaError,
 )
-from meunegocio360_core.empresa.domain.portas import RepositorioDeEmpresas
+from meunegocio360_core.empresa.domain.portas import ConsultaDeInativas, RepositorioDeEmpresas
 from meunegocio360_core.shared.relogio import Relogio
 
 
@@ -38,6 +42,24 @@ class ObterEmpresaAtiva:
             if empresa is None:
                 raise EmpresaNaoCadastradaError
             return EmpresaResumo.de(empresa)
+
+
+class ListarEmpresasInativas:
+    """``GET /empresa/inativas``: empresas inativas, paginadas, para o ADMIN reativar uma delas
+    quando não há empresa ativa (o ``GET /empresa`` só devolve a ativa)."""
+
+    def __init__(self, nova_unidade_de_trabalho: FabricaDeUnidadeDeTrabalho) -> None:
+        self._nova_uow = nova_unidade_de_trabalho
+
+    def executar(self, consulta: ConsultaDeInativas) -> PaginaDeEmpresas:
+        with self._nova_uow() as uow:
+            empresas, total = uow.empresas.listar_inativas(consulta)
+            return PaginaDeEmpresas(
+                conteudo=[EmpresaResumo.de(e) for e in empresas],
+                pagina=consulta.pagina,
+                tamanho=consulta.tamanho,
+                total=total,
+            )
 
 
 class CadastrarEmpresa:

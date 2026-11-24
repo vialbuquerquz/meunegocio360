@@ -39,6 +39,16 @@ $link-decoration: underline;
 $focus-ring-opacity: 1;
 $focus-ring-color: $mn-preto;
 
+// Barra de navegação Laranja com texto e ícones em Preto (4,8:1, seção 2.2):
+// nunca navbar-dark, branco nem Creme. O link ativo também é sublinhado (não só cor).
+$navbar-light-color: $mn-preto;
+$navbar-light-hover-color: $mn-cinza;
+$navbar-light-active-color: $mn-preto;
+$navbar-light-brand-color: $mn-preto;
+$navbar-light-brand-hover-color: $mn-preto;
+$navbar-light-icon-color: $mn-preto;
+$navbar-light-toggler-border-color: $mn-preto;
+
 // ---------------------------------------------------------------- tipografia (2.3)
 $font-family-sans-serif:
   'Barlow',
@@ -84,8 +94,51 @@ $mn-alvo-minimo: 2.75rem; // 44 px
 
 .btn,
 .form-control,
-.form-select {
+.form-select,
+.navbar-toggler,
+.mn-navbar .nav-link {
   min-height: $mn-alvo-minimo;
+}
+
+.navbar-toggler {
+  min-width: $mn-alvo-minimo;
+}
+
+// ---------------------------------------------------------------- barra de navegação
+// Logo branco da marca (RF-FE-002). Logotipos são isentos do contraste mínimo
+// (WCAG 1.4.3), e o nome do produto também está no texto alternativo.
+.mn-navbar-logo {
+  display: block;
+  width: 6.75rem; // mobile: cabe em 360 px junto dos ícones e do botão Sair
+  height: auto;
+
+  @include media-breakpoint-up(lg) {
+    width: 12.5rem;
+  }
+}
+
+// No mobile, logo e Sair ocupam lados de mesma largura, então os ícones de menu
+// e de pesquisa ficam exatamente ao centro.
+@include media-breakpoint-down(lg) {
+  .mn-navbar-lado {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.mn-navbar-icone {
+  min-width: $mn-alvo-minimo;
+}
+
+.mn-navbar .nav-link.active {
+  font-weight: $font-weight-semibold;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.mn-navbar .nav-link {
+  display: flex;
+  align-items: center;
 }
 
 // prefers-reduced-motion (RNF-FE-26) já é tratado pelo Bootstrap ($enable-reduced-motion).

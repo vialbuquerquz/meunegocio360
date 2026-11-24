@@ -4,19 +4,29 @@ import uuid
 from types import TracebackType
 from typing import Self
 
-from sqlalchemy import exists, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 
 from meunegocio360_core.empresa.domain.empresa import Empresa
 from meunegocio360_core.empresa.domain.erros import CnpjDuplicadoError, EmpresaJaAtivaError
+from meunegocio360_core.empresa.domain.portas import ConsultaDeInativas, OrdenacaoDeInativas
 from meunegocio360_core.empresa.infra.orm import UK_ATIVA_UNICA, UK_CNPJ, tabela_empresa
 from meunegocio360_core.shared.banco import FabricaDeSessoes
 from meunegocio360_core.shared.dominio import VersaoDesatualizadaError
 
 # Violações de unicidade traduzidas para o erro de negócio correspondente (RNF-BE-15).
 _ERRO_POR_RESTRICAO = {UK_CNPJ: CnpjDuplicadoError, UK_ATIVA_UNICA: EmpresaJaAtivaError}
+
+_t = tabela_empresa
+# Ordenação da listagem de inativas; o id desempata, para a paginação ser estável.
+_ORDEM_DE_INATIVAS = {
+    OrdenacaoDeInativas.RAZAO_SOCIAL: (_t.c.razao_social.asc(), _t.c.id),
+    OrdenacaoDeInativas.RAZAO_SOCIAL_DESC: (_t.c.razao_social.desc(), _t.c.id),
+    OrdenacaoDeInativas.ATUALIZADO_EM: (_t.c.atualizado_em.asc(), _t.c.id),
+    OrdenacaoDeInativas.ATUALIZADO_EM_DESC: (_t.c.atualizado_em.desc(), _t.c.id),
+}
 
 
 class RepositorioSqlDeEmpresas:
@@ -26,6 +36,18 @@ class RepositorioSqlDeEmpresas:
     def buscar_ativa(self) -> Empresa | None:
         consulta = select(Empresa).where(tabela_empresa.c.ativa.is_(True))
         return self._sessao.scalars(consulta).one_or_none()
+
+    def listar_inativas(self, consulta: ConsultaDeInativas) -> tuple[list[Empresa], int]:
+        inativa = _t.c.ativa.is_(False)
+        total = self._sessao.scalar(select(func.count()).select_from(_t).where(inativa)) or 0
+        pagina = (
+            select(Empresa)
+            .where(inativa)
+            .order_by(*_ORDEM_DE_INATIVAS[consulta.ordenacao])
+            .offset(consulta.pagina * consulta.tamanho)
+            .limit(consulta.tamanho)
+        )
+        return list(self._sessao.scalars(pagina)), total
 
     def buscar_por_id_para_atualizacao(self, empresa_id: uuid.UUID) -> Empresa | None:
         consulta = select(Empresa).where(tabela_empresa.c.id == empresa_id).with_for_update()
