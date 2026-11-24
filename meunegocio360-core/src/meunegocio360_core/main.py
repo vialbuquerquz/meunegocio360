@@ -12,6 +12,8 @@ from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
 from meunegocio360_core.auth.modulo import configurar_auth
+from meunegocio360_core.catalogo.modulo import TAGS_OPENAPI as TAGS_CATALOGO
+from meunegocio360_core.catalogo.modulo import configurar_catalogo
 from meunegocio360_core.cliente.modulo import TAG_OPENAPI as TAG_CLIENTES
 from meunegocio360_core.cliente.modulo import configurar_cliente
 from meunegocio360_core.empresa.modulo import TAG_OPENAPI as TAG_EMPRESA
@@ -59,7 +61,7 @@ def create_app(config: Configuracao | None = None) -> FastAPI:
         openapi_url=None if config.producao else OPENAPI,
         redoc_url=None,
         swagger_ui_oauth2_redirect_url=None,
-        openapi_tags=[TAG_EMPRESA, TAG_CLIENTES, TAG_FORNECEDORES],
+        openapi_tags=[TAG_EMPRESA, TAG_CLIENTES, TAG_FORNECEDORES, *TAGS_CATALOGO],
         lifespan=ciclo_de_vida,
     )
     app.state.fabrica_de_sessoes = fabrica_de_sessoes
@@ -69,6 +71,7 @@ def create_app(config: Configuracao | None = None) -> FastAPI:
     modulo_empresa = configurar_empresa(app, fabrica_de_sessoes, relogio)
     configurar_cliente(app, fabrica_de_sessoes, relogio, modulo_empresa.empresa_ativa)
     configurar_fornecedor(app, fabrica_de_sessoes, relogio, modulo_empresa.empresa_ativa)
+    configurar_catalogo(app, fabrica_de_sessoes, relogio, modulo_empresa.empresa_ativa)
     app.include_router(saude.router)
     registrar_tratadores(app, producao=config.producao)
 
