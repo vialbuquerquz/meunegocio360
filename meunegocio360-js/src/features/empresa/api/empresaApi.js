@@ -16,6 +16,18 @@ export async function obterEmpresa({ signal } = {}) {
   }
 }
 
+/**
+ * GET /empresa/inativas (ADMIN), paginado (RNF-BE-13):
+ * { content, page, size, totalElements, totalPages }.
+ */
+export function listarEmpresasInativas({ page = 0, size = 5, signal } = {}) {
+  const parametros = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+  })
+  return requisicao(`/empresa/inativas?${parametros}`, { signal })
+}
+
 /** POST /empresa (ADMIN) → 201 com a empresa já ativa. */
 export function cadastrarEmpresa(dados) {
   return requisicao('/empresa', { method: 'POST', body: dados })
