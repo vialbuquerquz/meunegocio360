@@ -6,6 +6,11 @@ do frontend.
 
 _PESOS_CNPJ_1 = (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 _PESOS_CNPJ_2 = (6, *_PESOS_CNPJ_1)
+_PESOS_CPF_1 = tuple(range(10, 1, -1))
+_PESOS_CPF_2 = tuple(range(11, 1, -1))
+
+# Separadores de máscara aceitos por ``remover_mascara`` (ex.: ``529.982.247-25``).
+_SEPARADORES = str.maketrans("", "", ".-/ ")
 
 
 def _digito_verificador(base: str, pesos: tuple[int, ...]) -> int:
@@ -16,6 +21,21 @@ def _digito_verificador(base: str, pesos: tuple[int, ...]) -> int:
 def somente_digitos(valor: str, tamanho: int) -> bool:
     """``True`` se ``valor`` tem exatamente ``tamanho`` dígitos ASCII (0-9)."""
     return len(valor) == tamanho and valor.isascii() and valor.isdigit()
+
+
+def remover_mascara(valor: str) -> str:
+    """Remove os separadores de máscara (ponto, hífen, barra e espaço); o resto fica como está,
+    para que letras ou outros símbolos continuem tornando o documento inválido."""
+    return valor.translate(_SEPARADORES)
+
+
+def cpf_valido(cpf: str) -> bool:
+    """CPF com 11 dígitos e dígitos verificadores corretos; sequências repetidas são rejeitadas."""
+    if not somente_digitos(cpf, 11) or len(set(cpf)) == 1:
+        return False
+    primeiro = _digito_verificador(cpf[:9], _PESOS_CPF_1)
+    segundo = _digito_verificador(cpf[:9] + str(primeiro), _PESOS_CPF_2)
+    return cpf[9:] == f"{primeiro}{segundo}"
 
 
 def cnpj_valido(cnpj: str) -> bool:
