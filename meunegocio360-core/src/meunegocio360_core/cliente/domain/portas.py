@@ -3,19 +3,10 @@
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from enum import StrEnum
 from typing import Protocol
 
 from meunegocio360_core.cliente.domain.cliente import Cliente
-from meunegocio360_core.shared.paginacao import Ordenacao, Paginacao
-
-
-class Situacao(StrEnum):
-    """Filtro ``situacao`` da listagem (RN-07): padrão ``ATIVO``."""
-
-    ATIVO = "ATIVO"
-    INATIVO = "INATIVO"
-    TODOS = "TODOS"
+from meunegocio360_core.shared.paginacao import Ordenacao, Paginacao, Situacao
 
 
 @dataclass(frozen=True)

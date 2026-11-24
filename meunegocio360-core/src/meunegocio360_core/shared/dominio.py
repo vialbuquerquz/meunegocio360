@@ -17,3 +17,11 @@ class Perfil(StrEnum):
     ADMIN = "ADMIN"
     OPERADOR_COMERCIAL = "OPERADOR_COMERCIAL"
     OPERADOR_FINANCEIRO = "OPERADOR_FINANCEIRO"
+
+
+class TipoPessoa(StrEnum):
+    """Tipo de pessoa de clientes e fornecedores (RF-BE-003 RN-02, RF-BE-004 RN-01):
+    ``FISICA`` usa CPF (11 dígitos) e ``JURIDICA`` usa CNPJ (14 dígitos)."""
+
+    FISICA = "FISICA"
+    JURIDICA = "JURIDICA"

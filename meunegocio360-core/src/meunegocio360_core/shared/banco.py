@@ -26,6 +26,14 @@ mapeador = registry(metadata=metadata)
 
 FabricaDeSessoes = sessionmaker[Session]
 
+# Collation ICU sem distinção de maiúsculas e acentos, criada pela migration 0005 (RNF-BE-26).
+COLLATION_CI_AI = "ci_ai"
+
+
+def proxima_versao(atual: int | None) -> int:
+    """``version_id_generator`` dos cadastros: 0 na criação, +1 a cada alteração (RNF-BE-22)."""
+    return 0 if atual is None else atual + 1
+
 
 def criar_fabrica_de_sessoes(config: ConfiguracaoBanco) -> FabricaDeSessoes:
     engine = create_engine(config.url_sqlalchemy, pool_pre_ping=True)

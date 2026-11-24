@@ -1,12 +1,11 @@
 """Repositório SQLAlchemy e unidade de trabalho da feature cliente."""
 
-import re
 import uuid
 from collections.abc import Sequence
 from types import TracebackType
 from typing import Self
 
-from sqlalchemy import ColumnElement, exists, func, or_, select
+from sqlalchemy import ColumnElement, exists, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
@@ -16,9 +15,10 @@ from meunegocio360_core.cliente.domain.erros import (
     ClienteComHistoricoError,
     DocumentoDuplicadoError,
 )
-from meunegocio360_core.cliente.domain.portas import FiltroDeClientes, Situacao
+from meunegocio360_core.cliente.domain.portas import FiltroDeClientes
 from meunegocio360_core.cliente.infra.orm import UK_EMPRESA_DOCUMENTO, tabela_cliente
 from meunegocio360_core.shared.banco import FabricaDeSessoes
+from meunegocio360_core.shared.busca import nome_ou_documento, por_situacao
 from meunegocio360_core.shared.dominio import VersaoDesatualizadaError
 
 # Campos aceitos no ``sort`` (lista fechada, RNF-BE-16) e a coluna de cada um.
@@ -28,25 +28,6 @@ _COLUNAS_DE_ORDENACAO = {"nome": tabela_cliente.c.nome, "criadoEm": tabela_clien
 # outra tabela (de um requisito futuro) ainda referencia o cliente excluído: é histórico, não
 # erro técnico (RN-05).
 _VIOLACAO_DE_CHAVE_ESTRANGEIRA = "23503"
-
-
-def _padrao_contem(texto: str) -> str:
-    """Padrão ``LIKE`` "contém", com ``%``, ``_`` e ``\\`` escapados (curingas literais).
-
-    O padrão vai como parâmetro da consulta, nunca concatenado no SQL (sem injeção).
-    """
-    return "%" + re.sub(r"([\\%_])", r"\\\1", texto) + "%"
-
-
-def _criterio_de_busca(q: str) -> ColumnElement[bool]:
-    """RN-08: nome contém ``q`` (a collation ``ci_ai`` ignora maiúsculas e acentos) OU
-    documento contém os dígitos de ``q`` (a máscara é ignorada)."""
-    t = tabela_cliente
-    criterios = [t.c.nome.like(_padrao_contem(q))]
-    digitos = re.sub(r"\D", "", q)
-    if digitos:
-        criterios.append(t.c.documento.like(_padrao_contem(digitos)))
-    return or_(*criterios)
 
 
 class RepositorioSqlDeClientes:
@@ -60,10 +41,11 @@ class RepositorioSqlDeClientes:
     ) -> tuple[Sequence[Cliente], int]:
         t = tabela_cliente
         criterios: list[ColumnElement[bool]] = [t.c.empresa_id == empresa_id]
-        if filtro.situacao is not Situacao.TODOS:
-            criterios.append(t.c.ativo.is_(filtro.situacao is Situacao.ATIVO))
-        if filtro.q:
-            criterios.append(_criterio_de_busca(filtro.q))
+        situacao = por_situacao(t.c.ativo, filtro.situacao)
+        if situacao is not None:
+            criterios.append(situacao)
+        if filtro.q:  # RN-08: nome (sem acento e caixa) ou dígitos do documento
+            criterios.append(nome_ou_documento(t.c.nome, t.c.documento, filtro.q))
 
         total = self._sessao.scalar(select(func.count()).select_from(t).where(*criterios)) or 0
 

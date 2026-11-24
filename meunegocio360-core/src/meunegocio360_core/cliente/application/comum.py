@@ -7,8 +7,9 @@ from datetime import datetime
 from types import TracebackType
 from typing import Protocol, Self
 
-from meunegocio360_core.cliente.domain.cliente import Cliente, TipoPessoa
+from meunegocio360_core.cliente.domain.cliente import Cliente
 from meunegocio360_core.cliente.domain.portas import RepositorioDeClientes
+from meunegocio360_core.shared.dominio import TipoPessoa
 
 
 class UnidadeDeTrabalho(Protocol):
