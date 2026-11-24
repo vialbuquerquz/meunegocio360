@@ -111,6 +111,15 @@ _MENSAGENS: dict[str, str] = {
     "json_invalid": "JSON malformado",
     "model_attributes_type": "o corpo da requisição deve ser um objeto JSON",
     "dict_type": "o corpo da requisição deve ser um objeto JSON",
+    "int_parsing": "deve ser um número inteiro",
+    "int_type": "deve ser um número inteiro",
+    "bool_parsing": "deve ser verdadeiro ou falso",
+    "bool_type": "deve ser verdadeiro ou falso",
+    "uuid_parsing": "deve ser um UUID válido",
+    "greater_than_equal": "deve ser maior ou igual a {ge}",
+    "less_than_equal": "deve ser menor ou igual a {le}",
+    "enum": "deve ser um destes valores: {expected}",
+    "literal_error": "deve ser um destes valores: {expected}",
 }
 
 
