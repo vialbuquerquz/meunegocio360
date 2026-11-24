@@ -15,6 +15,15 @@ def padrao_contem(texto: str) -> str:
     return "%" + re.sub(r"([\\%_])", r"\\\1", texto) + "%"
 
 
+def contem(
+    coluna: ColumnElement[str], q: str, *, collation: str | None = None
+) -> ColumnElement[bool]:
+    """Coluna contém ``q``. Com ``collation`` (ex.: ``ci_ai``), a comparação usa essa collation
+    só nesta consulta, sem mudar a coluna nem as suas restrições."""
+    alvo = coluna.collate(collation) if collation else coluna
+    return alvo.like(padrao_contem(q))
+
+
 def nome_ou_documento(
     nome: ColumnElement[str], documento: ColumnElement[str], q: str
 ) -> ColumnElement[bool]:
