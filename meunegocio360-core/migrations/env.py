@@ -7,6 +7,7 @@ from sqlalchemy import create_engine
 
 # Os módulos orm registram as tabelas no metadata (usado pelo ``alembic check``).
 import meunegocio360_core.auth.infra.orm
+import meunegocio360_core.catalogo.infra.orm
 import meunegocio360_core.cliente.infra.orm
 import meunegocio360_core.empresa.infra.orm
 import meunegocio360_core.fornecedor.infra.orm  # noqa: F401
