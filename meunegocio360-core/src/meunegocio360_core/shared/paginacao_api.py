@@ -2,11 +2,17 @@
 "totalPages" }``, em camelCase."""
 
 import math
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from meunegocio360_core.shared.paginacao import Pagina
+
+# ``sort`` das listagens de cadastros (RNF-BE-16): só estes campos, com direção opcional.
+OrdenacaoPorNomeOuCriacao = Literal[
+    "nome", "nome,asc", "nome,desc", "criadoEm", "criadoEm,asc", "criadoEm,desc"
+]
 
 
 class PaginaResponse[T](BaseModel):

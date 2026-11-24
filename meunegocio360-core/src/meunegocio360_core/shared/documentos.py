@@ -1,8 +1,10 @@
 """Validação de documentos brasileiros (RNF-BE-27): um único validador reutilizável.
 
-Os documentos chegam e são armazenados **somente com dígitos**; a máscara é responsabilidade
-do frontend.
+Os documentos são armazenados **somente com dígitos**; a máscara é responsabilidade do
+frontend e, se vier, é removida antes da validação (``remover_mascara``).
 """
+
+from meunegocio360_core.shared.dominio import TipoPessoa
 
 _PESOS_CNPJ_1 = (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 _PESOS_CNPJ_2 = (6, *_PESOS_CNPJ_1)
@@ -49,3 +51,24 @@ def cnpj_valido(cnpj: str) -> bool:
     primeiro = _digito_verificador(cnpj[:12], _PESOS_CNPJ_1)
     segundo = _digito_verificador(cnpj[:12] + str(primeiro), _PESOS_CNPJ_2)
     return cnpj[12:] == f"{primeiro}{segundo}"
+
+
+def normalizar_documento(valor: str, tipo: TipoPessoa | None) -> str:
+    """Documento de pessoa física ou jurídica só com dígitos, validado conforme o tipo.
+
+    Remove a máscara e confere tamanho e dígitos verificadores; lança ``ValueError`` com a
+    mensagem para o usuário. Sem tipo (inválido ou ausente), devolve o valor sem a máscara: o
+    erro já é apontado no campo do tipo.
+    """
+    documento = remover_mascara(valor.strip())
+    if tipo is TipoPessoa.FISICA:
+        if not somente_digitos(documento, 11):
+            raise ValueError("pessoa física exige CPF com 11 dígitos")
+        if not cpf_valido(documento):
+            raise ValueError("deve ser um CPF válido")
+    elif tipo is TipoPessoa.JURIDICA:
+        if not somente_digitos(documento, 14):
+            raise ValueError("pessoa jurídica exige CNPJ com 14 dígitos")
+        if not cnpj_valido(documento):
+            raise ValueError("deve ser um CNPJ válido")
+    return documento

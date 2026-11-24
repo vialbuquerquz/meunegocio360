@@ -4,7 +4,6 @@ As validações espelham o contrato do RF-BE-003 e as regras RN-02, RN-04 e RN-0
 português; o campo do erro usa o nome do contrato (camelCase).
 """
 
-import re
 import uuid
 from datetime import UTC, datetime
 
@@ -19,23 +18,10 @@ from pydantic import (
 from pydantic.alias_generators import to_camel
 
 from meunegocio360_core.cliente.application.comum import ClienteResumo
-from meunegocio360_core.cliente.domain.cliente import DadosDoCliente, TipoPessoa
-from meunegocio360_core.shared.documentos import (
-    cnpj_valido,
-    cpf_valido,
-    remover_mascara,
-    somente_digitos,
-)
-
-_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-
-
-def _opcional(valor: str | None) -> str | None:
-    """Texto opcional com *trim*; vazio equivale a não informado (RN-04)."""
-    if valor is None:
-        return None
-    valor = valor.strip()
-    return valor or None
+from meunegocio360_core.cliente.domain.cliente import DadosDoCliente
+from meunegocio360_core.shared.documentos import normalizar_documento
+from meunegocio360_core.shared.dominio import TipoPessoa
+from meunegocio360_core.shared.validacao import email_opcional, nome_de_pessoa, telefone_opcional
 
 
 class _ModeloApi(BaseModel):
@@ -74,45 +60,24 @@ class ClienteRequest(_ModeloApi):
     @field_validator("nome")
     @classmethod
     def _validar_nome(cls, valor: str) -> str:
-        valor = valor.strip()
-        if not 2 <= len(valor) <= 150:
-            raise ValueError("deve ter entre 2 e 150 caracteres")
-        return valor
+        return nome_de_pessoa(valor)
 
     @field_validator("documento")
     @classmethod
     def _validar_documento(cls, valor: str, info: ValidationInfo) -> str:
-        # RN-02 e RNF-BE-27: armazenado só com dígitos e validado pelos verificadores.
-        documento = remover_mascara(valor.strip())
-        tipo = info.data.get("tipo_pessoa")
-        if tipo is TipoPessoa.FISICA:
-            if not somente_digitos(documento, 11):
-                raise ValueError("pessoa física exige CPF com 11 dígitos")
-            if not cpf_valido(documento):
-                raise ValueError("deve ser um CPF válido")
-        elif tipo is TipoPessoa.JURIDICA:
-            if not somente_digitos(documento, 14):
-                raise ValueError("pessoa jurídica exige CNPJ com 14 dígitos")
-            if not cnpj_valido(documento):
-                raise ValueError("deve ser um CNPJ válido")
-        # Sem tipo válido, o erro já aparece em tipoPessoa; o documento não é conferido.
-        return documento
+        # RN-02 e RNF-BE-27: só dígitos e verificadores do tipo. Sem tipo válido, o erro já
+        # aparece em tipoPessoa e o documento não é conferido.
+        return normalizar_documento(valor, info.data.get("tipo_pessoa"))
 
     @field_validator("email")
     @classmethod
     def _validar_email(cls, valor: str | None) -> str | None:
-        valor = _opcional(valor)
-        if valor is not None and (len(valor) > 160 or not _EMAIL.match(valor)):
-            raise ValueError("deve ser um e-mail válido com até 160 caracteres")
-        return valor
+        return email_opcional(valor)
 
     @field_validator("telefone")
     @classmethod
     def _validar_telefone(cls, valor: str | None) -> str | None:
-        valor = _opcional(valor)
-        if valor is not None and not (somente_digitos(valor, 10) or somente_digitos(valor, 11)):
-            raise ValueError("deve ter 10 ou 11 dígitos, sem pontuação")
-        return valor
+        return telefone_opcional(valor)
 
     def para_dados(self) -> DadosDoCliente:
         return DadosDoCliente(

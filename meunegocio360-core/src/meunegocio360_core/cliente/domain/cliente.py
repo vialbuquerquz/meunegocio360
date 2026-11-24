@@ -3,16 +3,8 @@
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
-from enum import StrEnum
 
-from meunegocio360_core.shared.dominio import VersaoDesatualizadaError
-
-
-class TipoPessoa(StrEnum):
-    """RN-02: ``FISICA`` usa CPF (11 dígitos) e ``JURIDICA`` usa CNPJ (14 dígitos)."""
-
-    FISICA = "FISICA"
-    JURIDICA = "JURIDICA"
+from meunegocio360_core.shared.dominio import TipoPessoa, VersaoDesatualizadaError
 
 
 @dataclass(frozen=True)

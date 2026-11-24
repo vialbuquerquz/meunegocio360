@@ -8,9 +8,18 @@ formato ``campo`` ou ``campo,asc|desc``.
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 
 TAMANHO_PADRAO = 20
 TAMANHO_MAXIMO = 100
+
+
+class Situacao(StrEnum):
+    """Filtro ``situacao`` das listagens de cadastros: padrão ``ATIVO`` (RF-BE-003 RN-07)."""
+
+    ATIVO = "ATIVO"
+    INATIVO = "INATIVO"
+    TODOS = "TODOS"
 
 
 @dataclass(frozen=True)

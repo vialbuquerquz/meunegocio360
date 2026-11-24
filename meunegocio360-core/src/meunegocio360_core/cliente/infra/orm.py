@@ -20,11 +20,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.types import TIMESTAMP
 
-from meunegocio360_core.cliente.domain.cliente import Cliente, TipoPessoa
-from meunegocio360_core.shared.banco import mapeador, metadata
-
-# Collation ICU sem distinção de maiúsculas e acentos, criada pela migration 0005 (RNF-BE-26).
-COLLATION_CI_AI = "ci_ai"
+from meunegocio360_core.cliente.domain.cliente import Cliente
+from meunegocio360_core.shared.banco import COLLATION_CI_AI, mapeador, metadata, proxima_versao
+from meunegocio360_core.shared.dominio import TipoPessoa
 
 # Nomes definidos pelo RF-BE-003 ("Modelo de dados").
 UK_EMPRESA_DOCUMENTO = "uk_cliente_empresa_documento"
@@ -64,11 +62,6 @@ tabela_cliente = Table(
 _mapeado = False
 
 
-def _proxima_versao(atual: int | None) -> int:
-    """A versão começa em 0 no cadastro e soma 1 a cada alteração (contrato do RF-BE-003)."""
-    return 0 if atual is None else atual + 1
-
-
 def mapear() -> None:
     """Liga a classe de domínio à tabela (idempotente)."""
     global _mapeado
@@ -78,6 +71,6 @@ def mapear() -> None:
         Cliente,
         tabela_cliente,
         version_id_col=tabela_cliente.c.versao,
-        version_id_generator=_proxima_versao,
+        version_id_generator=proxima_versao,
     )
     _mapeado = True

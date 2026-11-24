@@ -16,6 +16,8 @@ from meunegocio360_core.cliente.modulo import TAG_OPENAPI as TAG_CLIENTES
 from meunegocio360_core.cliente.modulo import configurar_cliente
 from meunegocio360_core.empresa.modulo import TAG_OPENAPI as TAG_EMPRESA
 from meunegocio360_core.empresa.modulo import configurar_empresa
+from meunegocio360_core.fornecedor.modulo import TAG_OPENAPI as TAG_FORNECEDORES
+from meunegocio360_core.fornecedor.modulo import configurar_fornecedor
 from meunegocio360_core.shared import saude
 from meunegocio360_core.shared.banco import criar_fabrica_de_sessoes
 from meunegocio360_core.shared.config import Configuracao, carregar_configuracao
@@ -57,7 +59,7 @@ def create_app(config: Configuracao | None = None) -> FastAPI:
         openapi_url=None if config.producao else OPENAPI,
         redoc_url=None,
         swagger_ui_oauth2_redirect_url=None,
-        openapi_tags=[TAG_EMPRESA, TAG_CLIENTES],
+        openapi_tags=[TAG_EMPRESA, TAG_CLIENTES, TAG_FORNECEDORES],
         lifespan=ciclo_de_vida,
     )
     app.state.fabrica_de_sessoes = fabrica_de_sessoes
@@ -66,6 +68,7 @@ def create_app(config: Configuracao | None = None) -> FastAPI:
     modulo_auth = configurar_auth(app, config, fabrica_de_sessoes, relogio)
     modulo_empresa = configurar_empresa(app, fabrica_de_sessoes, relogio)
     configurar_cliente(app, fabrica_de_sessoes, relogio, modulo_empresa.empresa_ativa)
+    configurar_fornecedor(app, fabrica_de_sessoes, relogio, modulo_empresa.empresa_ativa)
     app.include_router(saude.router)
     registrar_tratadores(app, producao=config.producao)
 

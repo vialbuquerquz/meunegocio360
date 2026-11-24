@@ -5,7 +5,7 @@ perfis é aplicada aqui, em cada rota (RNF-BE-47); os erros viram problem+json n
 """
 
 import uuid
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
@@ -31,7 +31,7 @@ from meunegocio360_core.cliente.application.casos_de_uso import (
     ListarClientes,
     ObterCliente,
 )
-from meunegocio360_core.cliente.domain.portas import FiltroDeClientes, Situacao
+from meunegocio360_core.cliente.domain.portas import FiltroDeClientes
 from meunegocio360_core.shared.autorizacao import exigir_perfil
 from meunegocio360_core.shared.documentacao import exemplo_de_erro
 from meunegocio360_core.shared.dominio import Perfil
@@ -40,8 +40,9 @@ from meunegocio360_core.shared.paginacao import (
     TAMANHO_PADRAO,
     Ordenacao,
     Paginacao,
+    Situacao,
 )
-from meunegocio360_core.shared.paginacao_api import PaginaResponse
+from meunegocio360_core.shared.paginacao_api import OrdenacaoPorNomeOuCriacao, PaginaResponse
 
 PREFIXO = "/api/v1/clientes"
 TAG = "Clientes"
@@ -52,11 +53,6 @@ router = APIRouter(
     tags=[TAG],
     dependencies=[Depends(exigir_perfil(Perfil.ADMIN, Perfil.OPERADOR_COMERCIAL))],
 )
-
-# RNF-BE-16: o ``sort`` só aceita os campos permitidos, com direção opcional.
-CampoDeOrdenacao = Literal[
-    "nome", "nome,asc", "nome,desc", "criadoEm", "criadoEm,asc", "criadoEm,desc"
-]
 
 
 def _erro(status_http: int, code: str, descricao: str) -> dict[str, Any]:
@@ -91,7 +87,7 @@ def listar(
         int, Query(ge=1, le=TAMANHO_MAXIMO, description="Itens por página (máximo 100).")
     ] = TAMANHO_PADRAO,
     sort: Annotated[
-        CampoDeOrdenacao, Query(description="`nome` ou `criadoEm`, com `,asc` ou `,desc`.")
+        OrdenacaoPorNomeOuCriacao, Query(description="`nome` ou `criadoEm`, com `,asc` ou `,desc`.")
     ] = "nome",
 ) -> PaginaResponse[ClienteResponse]:
     filtro = FiltroDeClientes(
