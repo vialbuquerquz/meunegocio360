@@ -67,3 +67,17 @@ class EmpresaResumo:
             atualizado_em=empresa.atualizado_em,
             versao=empresa.versao,
         )
+
+
+@dataclass(frozen=True)
+class PaginaDeEmpresas:
+    """Uma página de empresas (RNF-BE-13)."""
+
+    conteudo: list[EmpresaResumo]
+    pagina: int
+    tamanho: int
+    total: int
+
+    @property
+    def total_de_paginas(self) -> int:
+        return -(-self.total // self.tamanho)  # divisão arredondada para cima

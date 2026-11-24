@@ -13,7 +13,7 @@ from functools import cache
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 from pydantic.alias_generators import to_camel
 
-from meunegocio360_core.empresa.application.comum import EmpresaResumo
+from meunegocio360_core.empresa.application.comum import EmpresaResumo, PaginaDeEmpresas
 from meunegocio360_core.empresa.domain.empresa import (
     FUSO_HORARIO_PADRAO,
     MOEDA_PADRAO,
@@ -197,4 +197,24 @@ class EmpresaResponse(_ModeloApi):
             criado_em=empresa.criado_em,
             atualizado_em=empresa.atualizado_em,
             versao=empresa.versao,
+        )
+
+
+class EmpresaPaginaResponse(_ModeloApi):
+    """Página de empresas no formato do RNF-BE-13."""
+
+    content: list[EmpresaResponse]
+    page: int
+    size: int
+    total_elements: int
+    total_pages: int
+
+    @classmethod
+    def de(cls, pagina: PaginaDeEmpresas) -> "EmpresaPaginaResponse":
+        return cls(
+            content=[EmpresaResponse.de(e) for e in pagina.conteudo],
+            page=pagina.pagina,
+            size=pagina.tamanho,
+            total_elements=pagina.total,
+            total_pages=pagina.total_de_paginas,
         )

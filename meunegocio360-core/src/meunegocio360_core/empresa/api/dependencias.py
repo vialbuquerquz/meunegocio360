@@ -9,6 +9,7 @@ from meunegocio360_core.empresa.application.casos_de_uso import (
     AlterarSituacaoEmpresa,
     AtualizarEmpresa,
     CadastrarEmpresa,
+    ListarEmpresasInativas,
     ObterEmpresaAtiva,
 )
 from meunegocio360_core.empresa.application.comum import FabricaDeUnidadeDeTrabalho
@@ -33,6 +34,10 @@ Contexto = Annotated[ContextoEmpresa, Depends(_contexto)]
 
 def obter_empresa_ativa(ctx: Contexto) -> ObterEmpresaAtiva:
     return ObterEmpresaAtiva(ctx.nova_unidade_de_trabalho)
+
+
+def listar_empresas_inativas(ctx: Contexto) -> ListarEmpresasInativas:
+    return ListarEmpresasInativas(ctx.nova_unidade_de_trabalho)
 
 
 def cadastrar_empresa(ctx: Contexto) -> CadastrarEmpresa:

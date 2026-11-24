@@ -7,16 +7,18 @@ perfis é aplicada aqui, em cada rota (RNF-BE-47); os erros viram problem+json n
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from meunegocio360_core.empresa.api.dependencias import (
     alterar_situacao_empresa,
     atualizar_empresa,
     cadastrar_empresa,
+    listar_empresas_inativas,
     obter_empresa_ativa,
 )
 from meunegocio360_core.empresa.api.schemas import (
     EmpresaAtualizacaoRequest,
+    EmpresaPaginaResponse,
     EmpresaRequest,
     EmpresaResponse,
     SituacaoRequest,
@@ -25,8 +27,10 @@ from meunegocio360_core.empresa.application.casos_de_uso import (
     AlterarSituacaoEmpresa,
     AtualizarEmpresa,
     CadastrarEmpresa,
+    ListarEmpresasInativas,
     ObterEmpresaAtiva,
 )
+from meunegocio360_core.empresa.domain.portas import ConsultaDeInativas, OrdenacaoDeInativas
 from meunegocio360_core.shared.autorizacao import TODOS_OS_PERFIS, exigir_perfil
 from meunegocio360_core.shared.documentacao import exemplo_de_erro
 from meunegocio360_core.shared.dominio import Perfil
@@ -68,6 +72,31 @@ def consultar(
     caso_de_uso: Annotated[ObterEmpresaAtiva, Depends(obter_empresa_ativa)],
 ) -> EmpresaResponse:
     return EmpresaResponse.de(caso_de_uso.executar())
+
+
+@router.get(
+    "/inativas",
+    summary="Lista as empresas inativas (ADMIN)",
+    description="Paginada (RNF-BE-13). Permite à interface oferecer a **reativação** quando não "
+    "há empresa ativa, já que `GET /empresa` só devolve a empresa ativa. Ordenação padrão: "
+    "`-atualizadoEm` (inativadas mais recentemente primeiro).",
+    dependencies=_SOMENTE_ADMIN,
+    responses={
+        **_ERROS_COMUNS,
+        400: _erro(400, "VALIDATION_ERROR", "page, size ou sort inválidos"),
+        403: _erro(403, "ACCESS_DENIED", "Somente ADMIN lista as empresas inativas"),
+    },
+)
+def listar_inativas(
+    caso_de_uso: Annotated[ListarEmpresasInativas, Depends(listar_empresas_inativas)],
+    page: Annotated[int, Query(ge=0, description="Página, a partir de 0.")] = 0,
+    size: Annotated[int, Query(ge=1, le=100, description="Itens por página (máx. 100).")] = 20,
+    sort: Annotated[
+        OrdenacaoDeInativas, Query(description="Campo de ordenação; `-` indica decrescente.")
+    ] = OrdenacaoDeInativas.ATUALIZADO_EM_DESC,
+) -> EmpresaPaginaResponse:
+    consulta = ConsultaDeInativas(pagina=page, tamanho=size, ordenacao=sort)
+    return EmpresaPaginaResponse.de(caso_de_uso.executar(consulta))
 
 
 @router.post(
