@@ -135,6 +135,13 @@ $mn-alvo-minimo: 2.75rem; // 44 px
   min-width: $mn-alvo-minimo;
 }
 
+// Tabelas responsivas: os rótulos ocultos (.visually-hidden, position: absolute)
+// ficam presos à área de rolagem da tabela. Sem isso, escapam do contêiner e a
+// PÁGINA ganha rolagem horizontal em 360 px (RNF-061; achado no teste do RF-FE-003).
+.table-responsive {
+  position: relative;
+}
+
 // Opções de listas de sugestões (combobox): texto pode quebrar e alvo de 44 px.
 .mn-opcao {
   cursor: pointer;
