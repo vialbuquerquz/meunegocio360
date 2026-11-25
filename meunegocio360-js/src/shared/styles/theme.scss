@@ -49,6 +49,11 @@ $navbar-light-brand-hover-color: $mn-preto;
 $navbar-light-icon-color: $mn-preto;
 $navbar-light-toggler-border-color: $mn-preto;
 
+// Item destacado de listas de sugestões (ClienteSelect): Preto sobre o Laranja
+// (4,8:1); o branco padrão do Bootstrap não atinge 4,5:1 (seção 2.2).
+$dropdown-link-active-color: $mn-preto;
+$dropdown-link-active-bg: $mn-laranja;
+
 // ---------------------------------------------------------------- tipografia (2.3)
 $font-family-sans-serif:
   'Barlow',
@@ -104,6 +109,16 @@ $mn-alvo-minimo: 2.75rem; // 44 px
   min-width: $mn-alvo-minimo;
 }
 
+// Links com aparência de botão (<a class="btn">, ex.: Editar, Novo cliente,
+// Cancelar): o <button> centraliza o texto na vertical por padrão, o <a> não.
+// Com a altura mínima acima, o texto do link ficaria no topo, desalinhado dos
+// botões ao lado. Centralizado aqui, vale para toda a aplicação (RNF-FE-23).
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 // ---------------------------------------------------------------- barra de navegação
 // Logo branco da marca (RF-FE-002). Logotipos são isentos do contraste mínimo
 // (WCAG 1.4.3), e o nome do produto também está no texto alternativo.
@@ -128,6 +143,20 @@ $mn-alvo-minimo: 2.75rem; // 44 px
 
 .mn-navbar-icone {
   min-width: $mn-alvo-minimo;
+}
+
+// Tabelas responsivas: os rótulos ocultos (.visually-hidden, position: absolute)
+// ficam presos à área de rolagem da tabela. Sem isso, escapam do contêiner e a
+// PÁGINA ganha rolagem horizontal em 360 px (RNF-061; achado no teste do RF-FE-003).
+.table-responsive {
+  position: relative;
+}
+
+// Opções de listas de sugestões (combobox): texto pode quebrar e alvo de 44 px.
+.mn-opcao {
+  cursor: pointer;
+  white-space: normal;
+  min-height: $mn-alvo-minimo;
 }
 
 .mn-navbar .nav-link.active {

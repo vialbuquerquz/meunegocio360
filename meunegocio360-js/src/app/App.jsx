@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router'
 import {
   AuthProvider,
   GuardaInicializacao,
@@ -16,6 +16,13 @@ import {
   GuardaEmpresa,
   RequireEmpresa,
 } from '../features/empresa/index.js'
+import {
+  ClienteSelectDemoPage,
+  EditarClientePage,
+  ListaClientesPage,
+  NovoClientePage,
+  PERFIS_CLIENTES,
+} from '../features/clientes/index.js'
 import { HomePage } from '../features/home/index.js'
 import { ApiError } from '../shared/lib/http.js'
 import { PERFIS } from '../shared/lib/perfis.js'
@@ -87,6 +94,31 @@ export default function App() {
                   {/* Rotas de negócio: exigem empresa ativa (RequireEmpresa). */}
                   <Route element={<RequireEmpresa />}>
                     <Route path="/" element={<HomePage />} />
+                    {/* Clientes (RF-FE-003): ADMIN e OPERADOR_COMERCIAL. */}
+                    <Route
+                      element={
+                        <RequireRole perfis={PERFIS_CLIENTES}>
+                          <Outlet />
+                        </RequireRole>
+                      }
+                    >
+                      <Route path="/clientes" element={<ListaClientesPage />} />
+                      <Route
+                        path="/clientes/novo"
+                        element={<NovoClientePage />}
+                      />
+                      <Route
+                        path="/clientes/:id"
+                        element={<EditarClientePage />}
+                      />
+                      {/* Rota de apoio do ClienteSelect: só em desenvolvimento. */}
+                      {ClienteSelectDemoPage && (
+                        <Route
+                          path="/dev/cliente-select"
+                          element={<ClienteSelectDemoPage />}
+                        />
+                      )}
+                    </Route>
                   </Route>
                 </Route>
                 <Route path="*" element={<PaginaNaoEncontrada />} />
