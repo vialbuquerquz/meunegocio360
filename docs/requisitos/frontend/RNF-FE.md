@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Versão** | 3.0 |
-| **Atualizado em** | 18/11/2026 |
+| **Versão** | 3.1 |
+| **Atualizado em** | 24/11/2026 |
 | **Projeto** | `meunegocio360-js` |
 | **Herda de** | [`GERAIS.md`](../GERAIS.md) (todos os RNF se aplicam; aqui só há o que é específico do frontend) |
 | **Contrato de API** | [`RNF-BE.md`](../backend/RNF-BE.md) e `RF-BE-NNN.md` (o OpenAPI do backend é a fonte da verdade) |
@@ -97,7 +97,7 @@ Consequências obrigatórias no tema e no uso dos componentes:
 | RNF-FE-20 | Formulários com React Hook Form + schema Zod, com a marcação de validação do Bootstrap (`is-invalid`, `invalid-feedback`) e mensagens em português. A validação do cliente espelha a do servidor, mas nunca a substitui (RNF-020). |
 | RNF-FE-21 | Todo campo DEVE ter `<label>` visível associado, `autocomplete` correto, tipo de `input` adequado e mensagem de erro ligada por `aria-describedby`/`aria-invalid`. |
 | RNF-FE-22 | Erros de formulário e de servidor DEVEM ser anunciados a leitores de tela (`role="alert"` ou região `aria-live`) e o foco levado ao primeiro campo inválido ou à mensagem. |
-| RNF-FE-23 | Navegação completa por teclado, ordem de foco lógica, foco visível com contraste mínimo de 3:1 e alvos interativos com pelo menos 44×44 px. |
+| RNF-FE-23 | Navegação completa por teclado, ordem de foco lógica, foco visível com contraste mínimo de 3:1 e alvos interativos com pelo menos 44×44 px. A altura mínima vale para `<button>` e para links com aparência de botão (`<a class="btn">`, como **Editar**, **Novo** e **Cancelar**), e ambos DEVEM manter o texto centralizado na vertical, alinhado aos botões vizinhos (mesma régua horizontal). O ajuste fica no tema (`theme.scss`, RNF-FE-08), nunca em cada componente. |
 | RNF-FE-24 | HTML semântico (`main`, `nav`, `header`, `footer`, `h1` único por tela, botões `<button>`, links `<a>`). Atributo `lang="pt-BR"` no documento e título de página (`<title>`) por rota. |
 | RNF-FE-25 | Botões que disparam requisições DEVEM ficar desabilitados e exibir estado de carregamento, impedindo envio duplicado. |
 | RNF-FE-26 | Layout *mobile-first* com a grade do Bootstrap (RNF-061). Respeitar `prefers-reduced-motion`. |
