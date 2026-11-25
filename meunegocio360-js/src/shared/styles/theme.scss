@@ -109,6 +109,16 @@ $mn-alvo-minimo: 2.75rem; // 44 px
   min-width: $mn-alvo-minimo;
 }
 
+// Links com aparência de botão (<a class="btn">, ex.: Editar, Novo cliente,
+// Cancelar): o <button> centraliza o texto na vertical por padrão, o <a> não.
+// Com a altura mínima acima, o texto do link ficaria no topo, desalinhado dos
+// botões ao lado. Centralizado aqui, vale para toda a aplicação (RNF-FE-23).
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 // ---------------------------------------------------------------- barra de navegação
 // Logo branco da marca (RF-FE-002). Logotipos são isentos do contraste mínimo
 // (WCAG 1.4.3), e o nome do produto também está no texto alternativo.
