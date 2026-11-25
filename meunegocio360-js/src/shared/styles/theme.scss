@@ -49,6 +49,11 @@ $navbar-light-brand-hover-color: $mn-preto;
 $navbar-light-icon-color: $mn-preto;
 $navbar-light-toggler-border-color: $mn-preto;
 
+// Item destacado de listas de sugestões (ClienteSelect): Preto sobre o Laranja
+// (4,8:1); o branco padrão do Bootstrap não atinge 4,5:1 (seção 2.2).
+$dropdown-link-active-color: $mn-preto;
+$dropdown-link-active-bg: $mn-laranja;
+
 // ---------------------------------------------------------------- tipografia (2.3)
 $font-family-sans-serif:
   'Barlow',
@@ -128,6 +133,13 @@ $mn-alvo-minimo: 2.75rem; // 44 px
 
 .mn-navbar-icone {
   min-width: $mn-alvo-minimo;
+}
+
+// Opções de listas de sugestões (combobox): texto pode quebrar e alvo de 44 px.
+.mn-opcao {
+  cursor: pointer;
+  white-space: normal;
+  min-height: $mn-alvo-minimo;
 }
 
 .mn-navbar .nav-link.active {

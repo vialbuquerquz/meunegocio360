@@ -13,6 +13,7 @@ export function ConfirmModal({
   children,
   rotuloConfirmar = 'Confirmar',
   rotuloCancelar = 'Cancelar',
+  variantConfirmar = 'primary',
   confirmando = false,
   aoConfirmar,
   aoCancelar,
@@ -44,7 +45,7 @@ export function ConfirmModal({
         </Button>
         <Button
           type="button"
-          variant="primary"
+          variant={variantConfirmar}
           onClick={aoConfirmar}
           disabled={confirmando}
         >
