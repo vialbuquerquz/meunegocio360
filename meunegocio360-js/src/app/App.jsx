@@ -25,15 +25,16 @@ import {
 } from '../features/clientes/index.js'
 import { HomePage } from '../features/home/index.js'
 import { ApiError } from '../shared/lib/http.js'
-import { PERFIS } from '../shared/lib/perfis.js'
+import { ACCESS_PROFILES } from '../shared/lib/accessProfiles.js'
 import TelaCarregando from '../shared/ui/TelaCarregando.jsx'
-import { AppLayout } from './AppLayout.jsx'
 
+// Layout e página 404 carregados sob demanda (RNF-FE-05; RF-FE-006, item 6).
+const AppLayout = lazy(() => import('./AppLayout.jsx'))
 const PaginaNaoEncontrada = lazy(
   () => import('../shared/ui/PaginaNaoEncontrada.jsx'),
 )
 
-const SOMENTE_ADMIN = [PERFIS.ADMIN]
+const SOMENTE_ADMIN = [ACCESS_PROFILES.ADMIN]
 
 const queryClient = new QueryClient({
   defaultOptions: {

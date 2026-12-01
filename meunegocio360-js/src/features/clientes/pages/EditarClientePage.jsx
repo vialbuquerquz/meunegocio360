@@ -52,13 +52,13 @@ function EdicaoCliente({ cliente, recarregar }) {
 function ClienteNaoEncontrado() {
   useDocumentTitle('Cliente não encontrado')
   return (
-    <main className="container py-5 text-center">
+    <div className="container py-5 text-center">
       <h1>Cliente não encontrado</h1>
       <p className="text-body-secondary">
         O cliente procurado não existe ou foi excluído.
       </p>
       <Link to="/clientes">Voltar para clientes</Link>
-    </main>
+    </div>
   )
 }
 
@@ -78,7 +78,7 @@ export default function EditarClientePage() {
   }
 
   return (
-    <main className="container py-4 py-lg-5">
+    <div className="container py-4 py-lg-5">
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <Link to="/clientes">Voltar para clientes</Link>
@@ -119,6 +119,6 @@ export default function EditarClientePage() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   )
 }

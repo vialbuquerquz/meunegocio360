@@ -131,7 +131,7 @@ export default function ListaClientesPage() {
   }
 
   return (
-    <main className="container py-4 py-lg-5">
+    <div className="container py-4 py-lg-5">
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <h1 className="mb-0">Clientes</h1>
         <BotaoNovoCliente />
@@ -158,6 +158,6 @@ export default function ListaClientesPage() {
         aoConfirmar={acoes.confirmar}
         aoCancelar={acoes.cancelar}
       />
-    </main>
+    </div>
   )
 }

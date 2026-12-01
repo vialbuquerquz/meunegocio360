@@ -109,6 +109,14 @@ $mn-alvo-minimo: 2.75rem; // 44 px
   min-width: $mn-alvo-minimo;
 }
 
+// Anel de foco dos botões igual ao do restante da interface (Preto opaco, RNF-FE-23).
+// O Bootstrap usa nos .btn a cor da própria variante a 50% de opacidade, ignorando
+// $focus-ring-color: no menu da conta (outline-dark sobre o Laranja) e no
+// "Voltar ao topo" (btn-link sobre o rodapé) o anel quase não aparecia (RF-FE-006).
+.btn {
+  --#{$prefix}btn-focus-box-shadow: #{$focus-ring-box-shadow};
+}
+
 // Links com aparência de botão (<a class="btn">, ex.: Editar, Novo cliente,
 // Cancelar): o <button> centraliza o texto na vertical por padrão, o <a> não.
 // Com a altura mínima acima, o texto do link ficaria no topo, desalinhado dos
@@ -120,11 +128,11 @@ a.btn {
 }
 
 // ---------------------------------------------------------------- barra de navegação
-// Logo branco da marca (RF-FE-002). Logotipos são isentos do contraste mínimo
-// (WCAG 1.4.3), e o nome do produto também está no texto alternativo.
+// RF-FE-006. Logo branco da marca: logotipos são isentos do contraste mínimo
+// (WCAG 1.4.3), e o link da marca tem nome acessível próprio.
 .mn-navbar-logo {
   display: block;
-  width: 6.75rem; // mobile: cabe em 360 px junto dos ícones e do botão Sair
+  width: 6.75rem; // estreita: cabe em 360 px entre o hambúrguer e o ícone
   height: auto;
 
   @include media-breakpoint-up(lg) {
@@ -132,8 +140,8 @@ a.btn {
   }
 }
 
-// No mobile, logo e Sair ocupam lados de mesma largura, então os ícones de menu
-// e de pesquisa ficam exatamente ao centro.
+// Tela estreita: hambúrguer e ícone de pesquisa em lados de mesma largura, para
+// que a marca fique exatamente ao centro.
 @include media-breakpoint-down(lg) {
   .mn-navbar-lado {
     flex: 1 1 0;
@@ -141,8 +149,83 @@ a.btn {
   }
 }
 
+// Ícone de pesquisa apenas visual: sem aparência de botão, mesmo alvo do hambúrguer.
 .mn-navbar-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: $mn-alvo-minimo;
+  min-height: $mn-alvo-minimo;
+}
+
+// Item ativo sem depender só de cor (RNF-060): negrito e barra inferior de 3 px.
+$mn-indicador-ativo: 3px;
+
+.mn-navbar .nav-link {
+  display: flex;
+  align-items: center;
+}
+
+.mn-navbar .nav-link.active {
+  font-weight: $font-weight-semibold;
+  box-shadow: inset 0 (-$mn-indicador-ativo) 0 $mn-preto;
+}
+
+// O indicador acima usa box-shadow, a mesma propriedade do anel de foco do
+// Bootstrap, e o substituía: o item ativo focado ficava sem anel (RNF-FE-23).
+// Com foco, as duas sombras aparecem juntas.
+.mn-navbar .nav-link.active:focus-visible {
+  box-shadow:
+    inset 0 (-$mn-indicador-ativo) 0 $mn-preto,
+    $nav-link-focus-box-shadow;
+}
+
+// Nome da empresa truncado sem quebrar a barra; o nome completo está no menu da conta.
+$mn-navbar-empresa-largura: 16rem;
+
+.mn-navbar-empresa {
+  display: inline-block;
+  max-width: $mn-navbar-empresa-largura;
+}
+
+// Menu da conta: textos longos quebram dentro do menu, sem rolagem horizontal.
+.mn-conta-menu {
+  width: 20rem;
+  max-width: calc(100vw - #{$spacer * 2});
+}
+
+.dropdown-item {
+  min-height: $mn-alvo-minimo;
+}
+
+// ---------------------------------------------------------------- estrutura da página
+// Skip link (RF-FE-006, item 2): visível só com foco, Preto sobre Creme e anel de
+// foco do tema (RNF-FE-23).
+.mn-skip-link:focus {
+  position: absolute;
+  top: $spacer * 0.5;
+  left: $spacer * 0.5;
+  z-index: $zindex-fixed;
+  padding: $spacer * 0.5 $spacer;
+  background-color: $body-bg;
+  color: $body-color;
+}
+
+// Links sem anel próprio do Bootstrap (skip link, marca, links do conteúdo e do
+// rodapé) usavam o contorno fino do navegador. Recebem o mesmo anel Preto opaco
+// dos botões e itens do menu (RNF-FE-23). `:where` zera a especificidade, então
+// .btn, .nav-link e o item ativo continuam com as próprias regras. O contorno
+// transparente mantém o foco visível no modo de alto contraste do sistema, que
+// remove sombras.
+:where(a):focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: $focus-ring-box-shadow;
+}
+
+// O `main` recebe foco por programa (tabIndex="-1") na troca de rota; não é
+// interativo, então não exibe o anel de foco.
+.mn-main:focus {
+  outline: 0;
 }
 
 // Tabelas responsivas: os rótulos ocultos (.visually-hidden, position: absolute)
@@ -157,17 +240,6 @@ a.btn {
   cursor: pointer;
   white-space: normal;
   min-height: $mn-alvo-minimo;
-}
-
-.mn-navbar .nav-link.active {
-  font-weight: $font-weight-semibold;
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
-.mn-navbar .nav-link {
-  display: flex;
-  align-items: center;
 }
 
 // prefers-reduced-motion (RNF-FE-26) já é tratado pelo Bootstrap ($enable-reduced-motion).

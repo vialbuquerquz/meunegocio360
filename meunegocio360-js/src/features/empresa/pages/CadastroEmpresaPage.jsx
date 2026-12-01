@@ -46,7 +46,7 @@ export default function CadastroEmpresaPage() {
   }
 
   return (
-    <main className="container py-4 py-lg-5">
+    <div className="container py-4 py-lg-5">
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <h1>Cadastre sua empresa</h1>
@@ -71,6 +71,6 @@ export default function CadastroEmpresaPage() {
           </Card>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

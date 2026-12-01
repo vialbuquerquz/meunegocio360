@@ -1,4 +1,4 @@
-import { perfilPermitido } from '../../../shared/lib/perfis.js'
+import { perfilPermitido } from '../../../shared/lib/accessProfiles.js'
 import AcessoNegado from '../../../shared/ui/AcessoNegado.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 

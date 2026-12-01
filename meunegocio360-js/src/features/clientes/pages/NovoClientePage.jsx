@@ -24,7 +24,7 @@ export default function NovoClientePage() {
   if (formulario.falha?.tipo === 'permissao') return <AcessoNegado />
 
   return (
-    <main className="container py-4 py-lg-5">
+    <div className="container py-4 py-lg-5">
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <Link to="/clientes">Voltar para clientes</Link>
@@ -40,6 +40,6 @@ export default function NovoClientePage() {
           </Card>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

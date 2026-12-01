@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router'
-import { PERFIS } from '../../../shared/lib/perfis.js'
+import { ACCESS_PROFILES } from '../../../shared/lib/accessProfiles.js'
 import { useAuth } from '../../auth/index.js'
 import { useEmpresa } from '../hooks/useEmpresa.js'
 import { AguardandoEmpresa } from './AguardandoEmpresa.jsx'
@@ -15,7 +15,7 @@ export function RequireEmpresa() {
   const { usuario } = useAuth()
 
   if (estado !== 'ativa') {
-    return usuario?.perfil === PERFIS.ADMIN ? (
+    return usuario?.perfil === ACCESS_PROFILES.ADMIN ? (
       <Navigate to="/empresa/cadastro" replace />
     ) : (
       <AguardandoEmpresa />

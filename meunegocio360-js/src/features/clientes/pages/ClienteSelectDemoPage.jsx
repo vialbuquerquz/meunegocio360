@@ -18,7 +18,7 @@ export default function ClienteSelectDemoPage() {
   const [cliente, setCliente] = useState(null)
 
   return (
-    <main className="container py-4 py-lg-5">
+    <div className="container py-4 py-lg-5">
       <div className="row justify-content-center">
         <div className="col-lg-6">
           <h1>ClienteSelect</h1>
@@ -55,6 +55,6 @@ export default function ClienteSelectDemoPage() {
           </Card>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

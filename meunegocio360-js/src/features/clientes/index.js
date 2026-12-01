@@ -1,11 +1,11 @@
 // API pública da feature de clientes (RNF-FE-01).
 import { lazy } from 'react'
-import { PERFIS } from '../../shared/lib/perfis.js'
+import { ACCESS_PROFILES } from '../../shared/lib/accessProfiles.js'
 
 /** Perfis com acesso a clientes (RF-FE-002, "Perfis e acesso"). */
 export const PERFIS_CLIENTES = Object.freeze([
-  PERFIS.ADMIN,
-  PERFIS.OPERADOR_COMERCIAL,
+  ACCESS_PROFILES.ADMIN,
+  ACCESS_PROFILES.OPERADOR_COMERCIAL,
 ])
 
 // Seletor reutilizável pelas telas que referenciam clientes (vendas, OS...).
