@@ -86,6 +86,8 @@ CNPJ e telefone são enviados **somente com dígitos** (RNF-FE-28). O campo `ver
 
 O nome fantasia (ou a razão social, se não houver) aparece na barra de navegação para todos os usuários, ao lado do nome do usuário e do botão **Sair**.
 
+Quando não houver empresa ativa, o ADMIN pode consultar as empresas inativas em `/empresa/cadastro` por `GET /api/v1/empresa/inativas` (paginado, contrato adicional de RF-BE-002) e reativar a escolhida.
+
 ## Critérios de aceite
 
 ```gherkin
@@ -141,6 +143,12 @@ Cenário: Inativação com confirmação
   Então o modal pede confirmação e explica a consequência
   E ao cancelar nada muda
   E ao confirmar a empresa fica inativa e as telas de negócio são bloqueadas pelas guardas
+
+Cenário: Reativação de empresa inativa após recarregar
+  Dado que não existe empresa ativa e há uma empresa inativa
+  Quando um ADMIN abre "/empresa/cadastro" após recarregar a página
+  Então a empresa inativa aparece na lista paginada
+  E ao clicar em Reativar, a empresa fica ativa e sou levado a "/empresa"
 
 Cenário: Acesso negado por perfil
   Dado um usuário sem permissão para uma rota

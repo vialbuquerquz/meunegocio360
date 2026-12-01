@@ -11,7 +11,7 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from meunegocio360_core.empresa.domain.empresa import Empresa
 from meunegocio360_core.empresa.domain.erros import CnpjDuplicadoError, EmpresaJaAtivaError
-from meunegocio360_core.empresa.domain.portas import ConsultaDeInativas, OrdenacaoDeInativas
+from meunegocio360_core.empresa.domain.portas import ConsultaDeInativas
 from meunegocio360_core.empresa.infra.orm import UK_ATIVA_UNICA, UK_CNPJ, tabela_empresa
 from meunegocio360_core.shared.banco import FabricaDeSessoes
 from meunegocio360_core.shared.dominio import VersaoDesatualizadaError
@@ -20,12 +20,13 @@ from meunegocio360_core.shared.dominio import VersaoDesatualizadaError
 _ERRO_POR_RESTRICAO = {UK_CNPJ: CnpjDuplicadoError, UK_ATIVA_UNICA: EmpresaJaAtivaError}
 
 _t = tabela_empresa
-# Ordenação da listagem de inativas; o id desempata, para a paginação ser estável.
-_ORDEM_DE_INATIVAS = {
-    OrdenacaoDeInativas.RAZAO_SOCIAL: (_t.c.razao_social.asc(), _t.c.id),
-    OrdenacaoDeInativas.RAZAO_SOCIAL_DESC: (_t.c.razao_social.desc(), _t.c.id),
-    OrdenacaoDeInativas.ATUALIZADO_EM: (_t.c.atualizado_em.asc(), _t.c.id),
-    OrdenacaoDeInativas.ATUALIZADO_EM_DESC: (_t.c.atualizado_em.desc(), _t.c.id),
+# Campos aceitos no ``sort`` da listagem de inativas (lista fechada, RNF-BE-16) e a coluna de
+# cada um.
+_COLUNAS_DE_ORDENACAO = {
+    "razaoSocial": _t.c.razao_social,
+    "cnpj": _t.c.cnpj,
+    "criadoEm": _t.c.criado_em,
+    "atualizadoEm": _t.c.atualizado_em,
 }
 
 
@@ -40,10 +41,13 @@ class RepositorioSqlDeEmpresas:
     def listar_inativas(self, consulta: ConsultaDeInativas) -> tuple[list[Empresa], int]:
         inativa = _t.c.ativa.is_(False)
         total = self._sessao.scalar(select(func.count()).select_from(_t).where(inativa)) or 0
+        # A API só aceita os campos da lista; um campo fora dela é erro de programação.
+        coluna = _COLUNAS_DE_ORDENACAO[consulta.ordenacao.campo]
+        ordem = coluna.desc() if consulta.ordenacao.decrescente else coluna.asc()
         pagina = (
             select(Empresa)
             .where(inativa)
-            .order_by(*_ORDEM_DE_INATIVAS[consulta.ordenacao])
+            .order_by(ordem, _t.c.id)  # desempate pelo id: páginas estáveis
             .offset(consulta.pagina * consulta.tamanho)
             .limit(consulta.tamanho)
         )
