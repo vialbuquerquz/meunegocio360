@@ -2,19 +2,10 @@
 
 import uuid
 from dataclasses import dataclass
-from enum import StrEnum
 from typing import Protocol
 
 from meunegocio360_core.empresa.domain.empresa import Empresa
-
-
-class OrdenacaoDeInativas(StrEnum):
-    """Campos aceitos no ``sort`` da listagem de inativas (lista permitida, RNF-BE-16)."""
-
-    RAZAO_SOCIAL = "razaoSocial"
-    RAZAO_SOCIAL_DESC = "-razaoSocial"
-    ATUALIZADO_EM = "atualizadoEm"
-    ATUALIZADO_EM_DESC = "-atualizadoEm"
+from meunegocio360_core.shared.paginacao import Ordenacao
 
 
 @dataclass(frozen=True)
@@ -23,7 +14,7 @@ class ConsultaDeInativas:
 
     pagina: int
     tamanho: int
-    ordenacao: OrdenacaoDeInativas
+    ordenacao: Ordenacao
 
 
 class RepositorioDeEmpresas(Protocol):

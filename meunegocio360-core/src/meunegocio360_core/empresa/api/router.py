@@ -5,7 +5,7 @@ perfis é aplicada aqui, em cada rota (RNF-BE-47); os erros viram problem+json n
 """
 
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
@@ -30,10 +30,11 @@ from meunegocio360_core.empresa.application.casos_de_uso import (
     ListarEmpresasInativas,
     ObterEmpresaAtiva,
 )
-from meunegocio360_core.empresa.domain.portas import ConsultaDeInativas, OrdenacaoDeInativas
+from meunegocio360_core.empresa.domain.portas import ConsultaDeInativas
 from meunegocio360_core.shared.autorizacao import TODOS_OS_PERFIS, exigir_perfil
 from meunegocio360_core.shared.documentacao import exemplo_de_erro
 from meunegocio360_core.shared.dominio import Perfil
+from meunegocio360_core.shared.paginacao import TAMANHO_MAXIMO, TAMANHO_PADRAO, Ordenacao
 
 PREFIXO = "/api/v1/empresa"
 TAG = "Empresa"
@@ -48,6 +49,22 @@ _SOMENTE_ADMIN = [Depends(exigir_perfil(Perfil.ADMIN))]
 def _erro(status_http: int, code: str, descricao: str) -> dict[str, Any]:
     return exemplo_de_erro(status_http, code, descricao, PREFIXO)
 
+
+# ``sort`` de ``GET /empresa/inativas`` (RNF-BE-16): só estes campos, com direção opcional.
+OrdenacaoDeInativas = Literal[
+    "razaoSocial",
+    "razaoSocial,asc",
+    "razaoSocial,desc",
+    "cnpj",
+    "cnpj,asc",
+    "cnpj,desc",
+    "criadoEm",
+    "criadoEm,asc",
+    "criadoEm,desc",
+    "atualizadoEm",
+    "atualizadoEm,asc",
+    "atualizadoEm,desc",
+]
 
 _ERROS_COMUNS = {401: _erro(401, "UNAUTHORIZED", "Token ausente, inválido ou expirado")}
 _ERROS_DE_ESCRITA = {
@@ -79,7 +96,7 @@ def consultar(
     summary="Lista as empresas inativas (ADMIN)",
     description="Paginada (RNF-BE-13). Permite à interface oferecer a **reativação** quando não "
     "há empresa ativa, já que `GET /empresa` só devolve a empresa ativa. Ordenação padrão: "
-    "`-atualizadoEm` (inativadas mais recentemente primeiro).",
+    "`razaoSocial`.",
     dependencies=_SOMENTE_ADMIN,
     responses={
         **_ERROS_COMUNS,
@@ -90,12 +107,17 @@ def consultar(
 def listar_inativas(
     caso_de_uso: Annotated[ListarEmpresasInativas, Depends(listar_empresas_inativas)],
     page: Annotated[int, Query(ge=0, description="Página, a partir de 0.")] = 0,
-    size: Annotated[int, Query(ge=1, le=100, description="Itens por página (máx. 100).")] = 20,
+    size: Annotated[
+        int, Query(ge=1, le=TAMANHO_MAXIMO, description="Itens por página (máximo 100).")
+    ] = TAMANHO_PADRAO,
     sort: Annotated[
-        OrdenacaoDeInativas, Query(description="Campo de ordenação; `-` indica decrescente.")
-    ] = OrdenacaoDeInativas.ATUALIZADO_EM_DESC,
+        OrdenacaoDeInativas,
+        Query(
+            description="`razaoSocial`, `cnpj`, `criadoEm` ou `atualizadoEm`, com `,asc`/`,desc`."
+        ),
+    ] = "razaoSocial",
 ) -> EmpresaPaginaResponse:
-    consulta = ConsultaDeInativas(pagina=page, tamanho=size, ordenacao=sort)
+    consulta = ConsultaDeInativas(pagina=page, tamanho=size, ordenacao=Ordenacao.de_parametro(sort))
     return EmpresaPaginaResponse.de(caso_de_uso.executar(consulta))
 
 
