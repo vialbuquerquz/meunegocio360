@@ -7,7 +7,7 @@
 | **Projeto** | `meunegocio360-js` |
 | **Herda de** | [`GERAIS.md`](../GERAIS.md) (todos os RNF se aplicam; aqui só há o que é específico do frontend) |
 | **Contrato de API** | [`RNF-BE.md`](../backend/RNF-BE.md) e `RF-BE-NNN.md` (o OpenAPI do backend é a fonte da verdade) |
-| **Requisitos funcionais** | [`RF-FE-001.md`](./RF-FE-001.md) a [`RF-FE-005.md`](./RF-FE-005.md) (índice em [`GERAIS.md`](../GERAIS.md#2-requisitos-funcionais)) |
+| **Requisitos funcionais** | [`RF-FE-001.md`](./RF-FE-001.md) a [`RF-FE-006.md`](./RF-FE-006.md) (índice em [`GERAIS.md`](../GERAIS.md#2-requisitos-funcionais)) |
 ## 1. Arquitetura
 
 A estrutura de pastas do frontend está no [`README.md`](../../../README.md#frontend). Regras:

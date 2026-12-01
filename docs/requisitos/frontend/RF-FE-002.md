@@ -3,7 +3,8 @@
 > **Branch:** `feat/rf-fe-002-empresa`  
 > **Funcionalidade:** F02 — Cadastro de Empresa e Parâmetros Básicos  
 > **Dependências:** [RF-FE-001](./RF-FE-001.md) (sessão) e [RF-BE-002](../backend/RF-BE-002.md) (contrato de `/api/v1/empresa`). O frontend é desenvolvido contra o backend em execução local.  
-> **Consumido por:** [RF-FE-003](./RF-FE-003.md), [RF-FE-004](./RF-FE-004.md) e [RF-FE-005](./RF-FE-005.md), que reutilizam o layout, as guardas e os componentes introduzidos aqui.
+> **Consumido por:** [RF-FE-003](./RF-FE-003.md), [RF-FE-004](./RF-FE-004.md) e [RF-FE-005](./RF-FE-005.md), que reutilizam o layout, as guardas e os componentes introduzidos aqui.  
+> **Refinado por:** [RF-FE-006](./RF-FE-006.md), que detalha o menu de navegação e o rodapé e prevalece sobre este documento nesses pontos.
 
 ## História de usuário
 

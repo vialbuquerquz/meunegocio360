@@ -33,6 +33,7 @@ Convenções de leitura:
 | F04 | RF-FE-004 | Frontend | Cadastro e busca de fornecedores | [`RF-FE-004.md`](./frontend/RF-FE-004.md) |
 | F05 | RF-BE-005 | Backend (Núcleo) | Catálogo de produtos e serviços | [`RF-BE-005.md`](./backend/RF-BE-005.md) |
 | F05 | RF-FE-005 | Frontend | Catálogo de produtos e serviços | [`RF-FE-005.md`](./frontend/RF-FE-005.md) |
+| F06 | RF-FE-006 | Frontend | Menu de navegação e rodapé | [`RF-FE-006.md`](./frontend/RF-FE-006.md) |
 
 Novos requisitos DEVEM ser acrescentados a esta tabela e criados como um arquivo na pasta de sua camada.
 
