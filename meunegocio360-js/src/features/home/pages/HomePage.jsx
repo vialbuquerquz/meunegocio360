@@ -2,7 +2,7 @@ import Alert from 'react-bootstrap/Alert'
 import Button from 'react-bootstrap/Button'
 import Card from 'react-bootstrap/Card'
 import Spinner from 'react-bootstrap/Spinner'
-import { rotuloDoPerfil } from '../../../shared/lib/perfis.js'
+import { rotuloDoPerfil } from '../../../shared/lib/accessProfiles.js'
 import { useDocumentTitle } from '../../../shared/lib/useDocumentTitle.js'
 import { useAuth, useUsuarioAtual } from '../../auth/index.js'
 
@@ -17,7 +17,7 @@ export default function HomePage() {
   const consulta = useUsuarioAtual()
 
   return (
-    <main className="container py-5">
+    <div className="container py-5">
       <h1 className="mb-4">Olá, {usuario?.nome}</h1>
 
       <Card className="shadow-sm">
@@ -56,6 +56,6 @@ export default function HomePage() {
           )}
         </Card.Body>
       </Card>
-    </main>
+    </div>
   )
 }

@@ -1,0 +1,31 @@
+import { PERFIS_CLIENTES } from '../features/clientes/index.js'
+import {
+  ACCESS_PROFILES,
+  TODOS_OS_PERFIS,
+} from '../shared/lib/accessProfiles.js'
+
+// Configuração central do menu (RF-FE-006, "Menu por perfil"): fonte única de
+// itens (rótulo, rota, perfis), na ordem da tabela do requisito. Cada RF de
+// módulo acrescenta o seu item quando for entregue (Fornecedores, Catálogo...).
+export const navigationItems = Object.freeze([
+  { rotulo: 'Início', para: '/', perfis: TODOS_OS_PERFIS },
+  { rotulo: 'Clientes', para: '/clientes', perfis: PERFIS_CLIENTES },
+  { rotulo: 'Empresa', para: '/empresa', perfis: TODOS_OS_PERFIS },
+])
+
+// Sem empresa ativa, o ADMIN vê só o primeiro cadastro (RF-FE-006 e RF-FE-002,
+// "Comportamento das guardas"); nenhum item leva a redirecionamento automático.
+export const itemCadastrarEmpresa = Object.freeze({
+  rotulo: 'Cadastrar empresa',
+  para: '/empresa/cadastro',
+  perfis: Object.freeze([ACCESS_PROFILES.ADMIN]),
+})
+
+/**
+ * Itens visíveis para o perfil da sessão. Itens não permitidos não são exibidos
+ * (RNF-FE-16); é apenas UX: as guardas de rota e o backend continuam valendo.
+ */
+export function itensDeNavegacao(perfil, empresaAtiva) {
+  const itens = empresaAtiva ? navigationItems : [itemCadastrarEmpresa]
+  return itens.filter((item) => item.perfis.includes(perfil))
+}

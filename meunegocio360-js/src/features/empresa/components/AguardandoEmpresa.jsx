@@ -8,12 +8,12 @@ export function AguardandoEmpresa() {
   useDocumentTitle('Aguardando o cadastro da empresa')
 
   return (
-    <main className="container py-5 text-center">
+    <div className="container py-5 text-center">
       <h1>Aguardando o cadastro da empresa</h1>
       <p className="text-body-secondary mb-0">
         Ainda não há uma empresa ativa no sistema. Fale com o administrador para
         que ele cadastre ou reative a empresa.
       </p>
-    </main>
+    </div>
   )
 }

@@ -9,12 +9,12 @@ export default function AcessoNegado() {
   useDocumentTitle('Acesso negado')
 
   return (
-    <main className="container py-5 text-center">
+    <div className="container py-5 text-center">
       <h1>Acesso negado</h1>
       <p className="text-body-secondary">
         Seu perfil não tem permissão para acessar esta página.
       </p>
       <Link to="/">Ir para a página inicial</Link>
-    </main>
+    </div>
   )
 }

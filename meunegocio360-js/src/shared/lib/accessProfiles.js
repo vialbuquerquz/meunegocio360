@@ -1,18 +1,18 @@
 // Perfis de acesso vindos de `usuario.perfil` na sessão (RF-FE-002, "Perfis e acesso").
 // Centralizados aqui: nenhum outro arquivo escreve o nome de um perfil como texto solto.
 
-export const PERFIS = Object.freeze({
+export const ACCESS_PROFILES = Object.freeze({
   ADMIN: 'ADMIN',
   OPERADOR_COMERCIAL: 'OPERADOR_COMERCIAL',
   OPERADOR_FINANCEIRO: 'OPERADOR_FINANCEIRO',
 })
 
-export const TODOS_OS_PERFIS = Object.freeze(Object.values(PERFIS))
+export const TODOS_OS_PERFIS = Object.freeze(Object.values(ACCESS_PROFILES))
 
 const ROTULOS = {
-  [PERFIS.ADMIN]: 'Administrador',
-  [PERFIS.OPERADOR_COMERCIAL]: 'Operador comercial',
-  [PERFIS.OPERADOR_FINANCEIRO]: 'Operador financeiro',
+  [ACCESS_PROFILES.ADMIN]: 'Administrador',
+  [ACCESS_PROFILES.OPERADOR_COMERCIAL]: 'Operador comercial',
+  [ACCESS_PROFILES.OPERADOR_FINANCEIRO]: 'Operador financeiro',
 }
 
 /** Nome legível do perfil, para exibição. */

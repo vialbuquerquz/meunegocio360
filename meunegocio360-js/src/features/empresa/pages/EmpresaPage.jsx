@@ -4,7 +4,7 @@ import Button from 'react-bootstrap/Button'
 import Card from 'react-bootstrap/Card'
 import { Navigate } from 'react-router'
 import { ApiError } from '../../../shared/lib/http.js'
-import { PERFIS } from '../../../shared/lib/perfis.js'
+import { ACCESS_PROFILES } from '../../../shared/lib/accessProfiles.js'
 import { useDocumentTitle } from '../../../shared/lib/useDocumentTitle.js'
 import { ConfirmModal } from '../../../shared/ui/ConfirmModal.jsx'
 import { ErrorAlert } from '../../../shared/ui/ErrorAlert.jsx'
@@ -170,7 +170,7 @@ export default function EmpresaPage() {
   const [mensagem, setMensagem] = useState(null)
   const botaoEditarRef = useRef(null)
   const voltarFocoRef = useRef(false)
-  const ehAdmin = usuario?.perfil === PERFIS.ADMIN
+  const ehAdmin = usuario?.perfil === ACCESS_PROFILES.ADMIN
 
   // Ao sair da edição, o foco volta ao botão Editar (RNF-FE-23).
   useEffect(() => {
@@ -197,7 +197,7 @@ export default function EmpresaPage() {
   }
 
   return (
-    <main className="container py-4 py-lg-5">
+    <div className="container py-4 py-lg-5">
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <h1>Empresa</h1>
@@ -258,6 +258,6 @@ export default function EmpresaPage() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   )
 }
