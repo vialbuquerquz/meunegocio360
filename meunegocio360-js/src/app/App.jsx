@@ -23,6 +23,13 @@ import {
   NovoClientePage,
   PERFIS_CLIENTES,
 } from '../features/clientes/index.js'
+import {
+  EditarFornecedorPage,
+  FornecedorSelectDemoPage,
+  ListaFornecedoresPage,
+  NovoFornecedorPage,
+  PERFIS_FORNECEDORES,
+} from '../features/fornecedores/index.js'
 import { HomePage } from '../features/home/index.js'
 import { ApiError } from '../shared/lib/http.js'
 import { ACCESS_PROFILES } from '../shared/lib/accessProfiles.js'
@@ -117,6 +124,34 @@ export default function App() {
                         <Route
                           path="/dev/cliente-select"
                           element={<ClienteSelectDemoPage />}
+                        />
+                      )}
+                    </Route>
+                    {/* Fornecedores (RF-FE-004): ADMIN e OPERADOR_FINANCEIRO. */}
+                    <Route
+                      element={
+                        <RequireRole perfis={PERFIS_FORNECEDORES}>
+                          <Outlet />
+                        </RequireRole>
+                      }
+                    >
+                      <Route
+                        path="/fornecedores"
+                        element={<ListaFornecedoresPage />}
+                      />
+                      <Route
+                        path="/fornecedores/novo"
+                        element={<NovoFornecedorPage />}
+                      />
+                      <Route
+                        path="/fornecedores/:id"
+                        element={<EditarFornecedorPage />}
+                      />
+                      {/* Rota de apoio do FornecedorSelect: só em desenvolvimento. */}
+                      {FornecedorSelectDemoPage && (
+                        <Route
+                          path="/dev/fornecedor-select"
+                          element={<FornecedorSelectDemoPage />}
                         />
                       )}
                     </Route>

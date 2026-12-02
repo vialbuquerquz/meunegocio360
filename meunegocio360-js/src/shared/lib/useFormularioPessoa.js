@@ -7,64 +7,68 @@ import {
   formatarTelefone,
   somenteDigitos,
   TIPO_PESSOA,
-} from '../../../shared/lib/documentos.js'
-import { ApiError } from '../../../shared/lib/http.js'
+} from './documentos.js'
 import {
-  esquemaCliente,
-  MENSAGENS,
+  esquemaPessoa,
+  MENSAGENS_PESSOA,
   mensagemDocumentoInvalido,
-} from '../schemas.js'
+} from './esquemaPessoa.js'
+import { ApiError } from './http.js'
 
 const CAMPOS = ['tipoPessoa', 'nome', 'documento', 'email', 'telefone']
 
-/** Valores do formulário a partir do cliente da API (documento e telefone com máscara). */
-export function valoresDoFormulario(cliente) {
-  const tipo = cliente?.tipoPessoa ?? ''
+/** Valores do formulário a partir do registro da API (documento e telefone com máscara). */
+function valoresDoFormulario(registro) {
+  const tipo = registro?.tipoPessoa ?? ''
   return {
     tipoPessoa: tipo,
-    nome: cliente?.nome ?? '',
-    documento: formatarDocumento(cliente?.documento ?? '', tipo),
-    email: cliente?.email ?? '',
-    telefone: formatarTelefone(cliente?.telefone ?? ''),
+    nome: registro?.nome ?? '',
+    documento: formatarDocumento(registro?.documento ?? '', tipo),
+    email: registro?.email ?? '',
+    telefone: formatarTelefone(registro?.telefone ?? ''),
   }
 }
 
 function mensagemDoServidor(campo, tipo) {
   switch (campo) {
     case 'tipoPessoa':
-      return MENSAGENS.tipoPessoa
+      return MENSAGENS_PESSOA.tipoPessoa
     case 'nome':
-      return MENSAGENS.nomeTamanho
+      return MENSAGENS_PESSOA.nomeTamanho
     case 'documento':
       return mensagemDocumentoInvalido(tipo)
     case 'email':
-      return MENSAGENS.email
+      return MENSAGENS_PESSOA.email
     default:
-      return MENSAGENS.telefone
+      return MENSAGENS_PESSOA.telefone
   }
 }
 
 /**
- * Estado e comportamento do formulário de cliente (RF-FE-003, "Formulário" e
- * "Comportamentos e mensagens"). Decisões pelo `code` do erro (RNF-FE-14).
+ * Estado e comportamento do formulário de pessoa, comum a clientes e fornecedores
+ * (RF-FE-003, "Formulário" e "Comportamentos e mensagens"; RF-FE-004). Decisões
+ * pelo `code` do erro (RNF-FE-14); o código de documento duplicado e a mensagem
+ * vêm dos textos do cadastro (ex.: CUSTOMER_DOCUMENT_DUPLICATE).
  *
  * falha.tipo: 'versao' | 'empresa' | 'permissao' | 'invalido' | 'indisponivel'
  *
  * @param {object} opcoes
- * @param {object|null} opcoes.cliente  dados iniciais (null no cadastro)
+ * @param {ReturnType<typeof import('./textosDeCadastro.js').criarTextosDeCadastro>} opcoes.textos
+ * @param {object|null} opcoes.registro  dados iniciais (null no cadastro)
  * @param {(corpo: object) => Promise<object>} opcoes.salvar  POST ou PUT
- * @param {(cliente: object) => void} opcoes.aoSalvar
+ * @param {(registro: object) => void} opcoes.aoSalvar
  * @param {() => Promise<object|null>} [opcoes.recarregar]  para VERSION_CONFLICT
  */
-export function useFormularioCliente({
-  cliente,
+export function useFormularioPessoa({
+  textos,
+  registro,
   salvar,
   aoSalvar,
   recarregar,
 }) {
   const form = useForm({
-    resolver: zodResolver(esquemaCliente),
-    defaultValues: valoresDoFormulario(cliente),
+    resolver: zodResolver(esquemaPessoa),
+    defaultValues: valoresDoFormulario(registro),
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     shouldFocusError: true, // RNF-FE-22
@@ -112,10 +116,10 @@ export function useFormularioCliente({
   function tratarErro(erro) {
     const code = erro instanceof ApiError ? erro.code : null
 
-    if (code === 'CUSTOMER_DOCUMENT_DUPLICATE') {
+    if (code === textos.codigos.documentoDuplicado) {
       setError('documento', {
         type: 'server',
-        message: MENSAGENS.documentoDuplicado,
+        message: textos.documentoDuplicado,
       })
       setFocus('documento')
       return

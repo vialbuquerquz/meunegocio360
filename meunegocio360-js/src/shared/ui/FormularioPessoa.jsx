@@ -3,17 +3,11 @@ import Button from 'react-bootstrap/Button'
 import Form from 'react-bootstrap/Form'
 import Spinner from 'react-bootstrap/Spinner'
 import { Link } from 'react-router'
-import {
-  formatarTelefone,
-  TIPO_PESSOA,
-} from '../../../shared/lib/documentos.js'
-import { DocumentoInput } from '../../../shared/ui/DocumentoInput.jsx'
-import { ErrorAlert } from '../../../shared/ui/ErrorAlert.jsx'
+import { formatarTelefone, TIPO_PESSOA } from '../lib/documentos.js'
+import { DocumentoInput } from './DocumentoInput.jsx'
+import { ErrorAlert } from './ErrorAlert.jsx'
 
 const MENSAGENS_DE_FALHA = {
-  versao:
-    'Este cliente foi alterado em outro acesso. Recarregue para ver a versão atual; o que você digitou será descartado.',
-  permissao: 'Você não tem permissão para alterar clientes.',
   invalido:
     'Alguns dados não foram aceitos. Revise o formulário e tente novamente.',
   indisponivel:
@@ -51,10 +45,12 @@ function Campo({ id, rotulo, opcional = false, erro, ajuda, children }) {
 }
 
 /**
- * Formulário de cliente (RF-FE-003, "Formulário"; RNF-FE-20 a 25, 28), usado no
- * cadastro e na edição.
+ * Formulário de pessoa (RF-FE-003, "Formulário"; RF-FE-004, "Formulário";
+ * RNF-FE-20 a 25, 28), usado no cadastro e na edição de clientes e de
+ * fornecedores. Rótulos, ids e mensagens do recurso vêm de `textos`.
  */
-export function FormularioCliente({
+export function FormularioPessoa({
+  textos,
   formulario,
   rotuloEnviar,
   rotuloEnviando,
@@ -76,6 +72,13 @@ export function FormularioCliente({
     formState: { errors },
   } = form
   const tipo = watch('tipoPessoa')
+
+  const prefixo = textos.idPrefixo
+  const mensagensDeFalha = {
+    ...MENSAGENS_DE_FALHA,
+    versao: textos.alteradoNoFormulario,
+    permissao: textos.semPermissao,
+  }
 
   let acao
   if (falha?.tipo === 'versao') {
@@ -101,18 +104,20 @@ export function FormularioCliente({
         </ErrorAlert>
       )}
       {falha && falha.tipo !== 'empresa' && (
-        <ErrorAlert acao={acao}>{MENSAGENS_DE_FALHA[falha.tipo]}</ErrorAlert>
+        <ErrorAlert acao={acao}>{mensagensDeFalha[falha.tipo]}</ErrorAlert>
       )}
 
       <fieldset
         className="mb-3"
-        aria-describedby={errors.tipoPessoa ? 'cliente-tipo-erro' : undefined}
+        aria-describedby={
+          errors.tipoPessoa ? `${prefixo}-tipo-erro` : undefined
+        }
       >
         <legend className="form-label fs-6 mb-2">Tipo de pessoa</legend>
         <div className="d-flex flex-wrap gap-4">
           <Form.Check
             type="radio"
-            id="cliente-tipo-fisica"
+            id={`${prefixo}-tipo-fisica`}
             label="Pessoa física"
             value={TIPO_PESSOA.FISICA}
             isInvalid={Boolean(errors.tipoPessoa)}
@@ -120,7 +125,7 @@ export function FormularioCliente({
           />
           <Form.Check
             type="radio"
-            id="cliente-tipo-juridica"
+            id={`${prefixo}-tipo-juridica`}
             label="Pessoa jurídica"
             value={TIPO_PESSOA.JURIDICA}
             isInvalid={Boolean(errors.tipoPessoa)}
@@ -129,7 +134,7 @@ export function FormularioCliente({
         </div>
         {errors.tipoPessoa && (
           <div
-            id="cliente-tipo-erro"
+            id={`${prefixo}-tipo-erro`}
             role="alert"
             className="invalid-feedback d-block"
           >
@@ -139,7 +144,7 @@ export function FormularioCliente({
       </fieldset>
 
       <Campo
-        id="cliente-nome"
+        id={`${prefixo}-nome`}
         rotulo={tipo === TIPO_PESSOA.JURIDICA ? 'Razão social' : 'Nome'}
         erro={errors.nome}
       >
@@ -155,7 +160,7 @@ export function FormularioCliente({
       </Campo>
 
       <Campo
-        id="cliente-documento"
+        id={`${prefixo}-documento`}
         rotulo={
           tipo === TIPO_PESSOA.JURIDICA
             ? 'CNPJ'
@@ -180,7 +185,7 @@ export function FormularioCliente({
       <div className="row">
         <div className="col-md-7">
           <Campo
-            id="cliente-email"
+            id={`${prefixo}-email`}
             rotulo="E-mail"
             opcional
             erro={errors.email}
@@ -199,7 +204,7 @@ export function FormularioCliente({
         </div>
         <div className="col-md-5">
           <Campo
-            id="cliente-telefone"
+            id={`${prefixo}-telefone`}
             rotulo="Telefone"
             opcional
             erro={errors.telefone}
@@ -244,7 +249,7 @@ export function FormularioCliente({
             rotuloEnviar
           )}
         </Button>
-        <Link to="/clientes" className="btn btn-outline-dark">
+        <Link to={textos.rota} className="btn btn-outline-dark">
           Cancelar
         </Link>
       </div>

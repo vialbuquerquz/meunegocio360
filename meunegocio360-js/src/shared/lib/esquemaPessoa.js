@@ -4,56 +4,58 @@ import {
   somenteDigitos,
   telefoneValido,
   TIPO_PESSOA,
-} from '../../shared/lib/documentos.js'
+} from './documentos.js'
 
-// Espelha as regras do ClienteRequest do backend (RF-BE-003), sem substituí-las
-// (RNF-FE-20, RNF-020). Documento e telefone saem do schema SOMENTE com dígitos
-// (RNF-FE-28): o handleSubmit já recebe o corpo pronto para a API.
+// Schema de pessoa dos cadastros de clientes e fornecedores, que têm as mesmas
+// regras no backend (ClienteRequest e FornecedorRequest, RF-BE-003 e RF-BE-004),
+// sem substituí-las (RNF-FE-20, RNF-020). Documento e telefone saem do schema
+// SOMENTE com dígitos (RNF-FE-28): o handleSubmit já recebe o corpo pronto para
+// a API. A mensagem de documento duplicado é de cada recurso (textosDeCadastro).
 
-export const MENSAGENS = Object.freeze({
+export const MENSAGENS_PESSOA = Object.freeze({
   tipoPessoa: 'Selecione o tipo de pessoa.',
   nome: 'Informe o nome.',
   nomeTamanho: 'O nome deve ter entre 2 e 150 caracteres.',
   documento: 'Informe o documento.',
   cpf: 'CPF inválido.',
   cnpj: 'CNPJ inválido.',
-  documentoDuplicado:
-    'Já existe um cliente com este documento. Ele pode estar inativo; busque por ele e reative.',
   email: 'Informe um e-mail válido.',
   telefone: 'Informe um telefone válido com DDD.',
 })
 
 /** Mensagem de documento inválido para o tipo de pessoa. */
 export function mensagemDocumentoInvalido(tipo) {
-  return tipo === TIPO_PESSOA.JURIDICA ? MENSAGENS.cnpj : MENSAGENS.cpf
+  return tipo === TIPO_PESSOA.JURIDICA
+    ? MENSAGENS_PESSOA.cnpj
+    : MENSAGENS_PESSOA.cpf
 }
 
 const formatoEmail = z.email()
 
-export const esquemaCliente = z
+export const esquemaPessoa = z
   .object({
-    tipoPessoa: z.enum(Object.values(TIPO_PESSOA), MENSAGENS.tipoPessoa),
+    tipoPessoa: z.enum(Object.values(TIPO_PESSOA), MENSAGENS_PESSOA.tipoPessoa),
     nome: z
       .string()
       .trim()
-      .min(1, MENSAGENS.nome)
-      .min(2, MENSAGENS.nomeTamanho)
-      .max(150, MENSAGENS.nomeTamanho),
+      .min(1, MENSAGENS_PESSOA.nome)
+      .min(2, MENSAGENS_PESSOA.nomeTamanho)
+      .max(150, MENSAGENS_PESSOA.nomeTamanho),
     documento: z.string(),
     email: z
       .string()
       .trim()
-      .max(160, MENSAGENS.email)
+      .max(160, MENSAGENS_PESSOA.email)
       .refine(
         (valor) => valor === '' || formatoEmail.safeParse(valor).success,
-        MENSAGENS.email,
+        MENSAGENS_PESSOA.email,
       ),
     telefone: z
       .string()
       .transform(somenteDigitos)
       .refine(
         (valor) => valor === '' || telefoneValido(valor),
-        MENSAGENS.telefone,
+        MENSAGENS_PESSOA.telefone,
       ),
   })
   // O documento depende do tipo de pessoa (CPF ou CNPJ). Validado mesmo quando
@@ -65,7 +67,7 @@ export const esquemaCliente = z
         contexto.addIssue({
           code: 'custom',
           path: ['documento'],
-          message: MENSAGENS.documento,
+          message: MENSAGENS_PESSOA.documento,
         })
       } else if (
         Object.values(TIPO_PESSOA).includes(dados.tipoPessoa) &&
