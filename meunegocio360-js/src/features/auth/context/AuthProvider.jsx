@@ -1,5 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useNavigate } from 'react-router'
 import {
   ApiError,
@@ -62,14 +69,36 @@ export function AuthProvider({ children }) {
     setEstado({ status: 'anonimo', usuario: null })
   }, [cancelarAgendamento, queryClient])
 
+  /**
+   * Encerra a sessão e vai ao login NA MESMA renderização. O BrowserRouter aplica
+   * a troca de rota dentro de startTransition; se a limpeza da sessão fosse uma
+   * atualização urgente, o React renderizaria antes a tela protegida já sem
+   * sessão, e o RequireAuth redirecionaria por conta própria com
+   * `from` = tela atual, sobrescrevendo o `state` abaixo. Efeitos: depois de
+   * "Sair", o próximo login voltava à tela anterior em vez de "/" (RF-FE-001,
+   * ciclo de vida, item 5), e na expiração o `motivo` (mensagem "Sua sessão
+   * expirou") se perdia. Na mesma transição, as duas atualizações são
+   * renderizadas juntas e a navegação daqui é a única.
+   */
+  const encerrarEIrAoLogin = useCallback(
+    (state) => {
+      startTransition(() => {
+        limparSessao()
+        navigate('/login', { replace: true, state })
+      })
+    },
+    [limparSessao, navigate],
+  )
+
   const expirar = useCallback(() => {
     const { pathname, search, hash } = window.location
-    limparSessao()
-    navigate('/login', {
-      replace: true,
-      state: { from: `${pathname}${search}${hash}`, motivo: 'expirada' },
+    // Sessão expirada: preserva a rota de origem e avisa (RF-FE-001,
+    // "Comportamentos e mensagens").
+    encerrarEIrAoLogin({
+      from: `${pathname}${search}${hash}`,
+      motivo: 'expirada',
     })
-  }, [limparSessao, navigate])
+  }, [encerrarEIrAoLogin])
 
   useEffect(() => {
     expirarRef.current = expirar
@@ -123,9 +152,9 @@ export function AuthProvider({ children }) {
     } catch {
       // Falha de rede no logout é ignorada (ciclo de vida, item 5).
     }
-    limparSessao()
-    navigate('/login', { replace: true })
-  }, [limparSessao, navigate])
+    // Sair: login sem rota de origem; o próximo acesso começa em "/" (item 5).
+    encerrarEIrAoLogin(undefined)
+  }, [encerrarEIrAoLogin])
 
   const valor = useMemo(
     () => ({ ...estado, entrar, sair, tentarNovamente }),
