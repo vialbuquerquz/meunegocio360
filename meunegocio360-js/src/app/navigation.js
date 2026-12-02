@@ -1,4 +1,5 @@
 import { PERFIS_CLIENTES } from '../features/clientes/index.js'
+import { PERFIS_FORNECEDORES } from '../features/fornecedores/index.js'
 import {
   ACCESS_PROFILES,
   TODOS_OS_PERFIS,
@@ -10,6 +11,11 @@ import {
 export const navigationItems = Object.freeze([
   { rotulo: 'Início', para: '/', perfis: TODOS_OS_PERFIS },
   { rotulo: 'Clientes', para: '/clientes', perfis: PERFIS_CLIENTES },
+  {
+    rotulo: 'Fornecedores',
+    para: '/fornecedores',
+    perfis: PERFIS_FORNECEDORES,
+  },
   { rotulo: 'Empresa', para: '/empresa', perfis: TODOS_OS_PERFIS },
 ])
 
