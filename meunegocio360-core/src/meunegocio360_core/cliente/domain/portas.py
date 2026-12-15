@@ -42,6 +42,14 @@ class RepositorioDeClientes(Protocol):
 
     def remover(self, cliente: Cliente) -> None: ...
 
+    def buscar_por_ids(self, empresa_id: uuid.UUID, ids: Sequence[uuid.UUID]) -> Sequence[Cliente]:
+        """Clientes (ativos e inativos) da empresa com os ``ids`` pedidos, em qualquer ordem."""
+        ...
+
+    def ids_por_nome(self, empresa_id: uuid.UUID, q: str) -> Sequence[uuid.UUID]:
+        """Ids dos clientes cujo nome contém ``q`` (sem distinguir maiúsculas e acentos)."""
+        ...
+
 
 class VerificadorVinculoCliente(Protocol):
     """Ponto de extensão da RN-06: diz se o cliente tem vínculos (vendas, OS...).

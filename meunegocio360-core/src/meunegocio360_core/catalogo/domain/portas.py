@@ -85,6 +85,12 @@ class RepositorioDeItens(Protocol):
 
     def remover(self, item: ItemCatalogo) -> None: ...
 
+    def buscar_por_ids(
+        self, empresa_id: uuid.UUID, ids: Sequence[uuid.UUID]
+    ) -> Sequence[ItemCatalogo]:
+        """Itens (ativos e inativos) da empresa com os ``ids`` pedidos, em qualquer ordem."""
+        ...
+
 
 class VerificadorVinculoItem(Protocol):
     """Ponto de extensão da RN-09: diz se o item tem vínculos (vendas, compras...).

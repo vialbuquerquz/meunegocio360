@@ -120,6 +120,11 @@ _MENSAGENS: dict[str, str] = {
     "less_than_equal": "deve ser menor ou igual a {le}",
     "enum": "deve ser um destes valores: {expected}",
     "literal_error": "deve ser um destes valores: {expected}",
+    "date_type": "deve ser uma data no formato AAAA-MM-DD",
+    "date_parsing": "deve ser uma data no formato AAAA-MM-DD",
+    "date_from_datetime_parsing": "deve ser uma data no formato AAAA-MM-DD",
+    "date_from_datetime_inexact": "deve ser uma data no formato AAAA-MM-DD, sem hora",
+    "list_type": "deve ser uma lista",
 }
 
 
@@ -135,8 +140,15 @@ def _mensagem(erro: dict[str, Any]) -> str:
 
 
 def _campo(local: tuple[Any, ...]) -> str:
-    partes = [str(p) for p in local[1:] if not isinstance(p, int)]
-    return ".".join(partes) or "body"
+    """Caminho do campo no contrato. Posições de listas entram como índice
+    (``itens[2].quantidade``), para o cliente saber qual linha corrigir (RF-BE-007)."""
+    campo = ""
+    for parte in local[1:]:
+        if isinstance(parte, int):
+            campo += f"[{parte}]"
+        else:
+            campo += f".{parte}" if campo else str(parte)
+    return campo or "body"
 
 
 def _erros_de_validacao(erro: RequestValidationError) -> list[dict[str, str]]:

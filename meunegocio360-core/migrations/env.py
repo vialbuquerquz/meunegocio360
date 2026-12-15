@@ -10,7 +10,10 @@ import meunegocio360_core.auth.infra.orm
 import meunegocio360_core.catalogo.infra.orm
 import meunegocio360_core.cliente.infra.orm
 import meunegocio360_core.empresa.infra.orm
-import meunegocio360_core.fornecedor.infra.orm  # noqa: F401
+import meunegocio360_core.fornecedor.infra.orm
+import meunegocio360_core.shared.auditoria
+import meunegocio360_core.shared.numeracao
+import meunegocio360_core.venda.infra.orm  # noqa: F401
 from meunegocio360_core.shared.banco import metadata
 from meunegocio360_core.shared.config import carregar_configuracao_banco
 

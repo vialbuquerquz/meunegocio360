@@ -1,5 +1,6 @@
 """Interface pública da feature cliente para a aplicação (RNF-BE-05): monta as dependências,
-registra o router e expõe o ponto de extensão ``VerificadorVinculoCliente`` (RN-06)."""
+registra o router e expõe o ponto de extensão ``VerificadorVinculoCliente`` (RN-06) e a consulta
+pública de clientes usada pelas demais features."""
 
 from dataclasses import dataclass, field
 
@@ -9,6 +10,7 @@ from meunegocio360_core.cliente.api import router as api
 from meunegocio360_core.cliente.api.dependencias import ContextoCliente
 from meunegocio360_core.cliente.api.problemas import registrar_traducoes
 from meunegocio360_core.cliente.application.comum import ProvedorDeEmpresaAtiva
+from meunegocio360_core.cliente.application.consulta_publica import ConsultaDeClientes
 from meunegocio360_core.cliente.domain.portas import VerificadorVinculoCliente
 from meunegocio360_core.cliente.infra.orm import mapear
 from meunegocio360_core.cliente.infra.repositorios import UnidadeDeTrabalhoSql
@@ -28,6 +30,7 @@ TAG_OPENAPI = {
 
 @dataclass(frozen=True)
 class ModuloCliente:
+    consulta: ConsultaDeClientes
     _verificadores: list[VerificadorVinculoCliente] = field(default_factory=list)
 
     def registrar_verificador_de_vinculo(self, verificador: VerificadorVinculoCliente) -> None:
@@ -47,7 +50,7 @@ def configurar_cliente(
     def nova_unidade_de_trabalho() -> UnidadeDeTrabalhoSql:
         return UnidadeDeTrabalhoSql(fabrica_de_sessoes)
 
-    modulo = ModuloCliente()
+    modulo = ModuloCliente(consulta=ConsultaDeClientes(nova_unidade_de_trabalho))
     app.state.cliente = ContextoCliente(
         nova_unidade_de_trabalho=nova_unidade_de_trabalho,
         relogio=relogio,

@@ -1,5 +1,6 @@
 """Interface pública da feature catálogo para a aplicação (RNF-BE-05): monta as dependências,
-registra os routers e expõe o ponto de extensão ``VerificadorVinculoItem`` (RN-09)."""
+registra os routers e expõe o ponto de extensão ``VerificadorVinculoItem`` (RN-09) e a consulta
+pública de itens usada pelas demais features."""
 
 from dataclasses import dataclass, field
 
@@ -9,6 +10,7 @@ from meunegocio360_core.catalogo.api import router as api
 from meunegocio360_core.catalogo.api.dependencias import ContextoCatalogo
 from meunegocio360_core.catalogo.api.problemas import registrar_traducoes
 from meunegocio360_core.catalogo.application.comum import ProvedorDeEmpresaAtiva
+from meunegocio360_core.catalogo.application.consulta_publica import ConsultaDeItens
 from meunegocio360_core.catalogo.domain.portas import VerificadorVinculoItem
 from meunegocio360_core.catalogo.infra.orm import mapear
 from meunegocio360_core.catalogo.infra.repositorios import UnidadeDeTrabalhoSql
@@ -37,6 +39,7 @@ TAGS_OPENAPI = [
 
 @dataclass(frozen=True)
 class ModuloCatalogo:
+    consulta: ConsultaDeItens
     _verificadores: list[VerificadorVinculoItem] = field(default_factory=list)
 
     def registrar_verificador_de_vinculo(self, verificador: VerificadorVinculoItem) -> None:
@@ -56,7 +59,7 @@ def configurar_catalogo(
     def nova_unidade_de_trabalho() -> UnidadeDeTrabalhoSql:
         return UnidadeDeTrabalhoSql(fabrica_de_sessoes)
 
-    modulo = ModuloCatalogo()
+    modulo = ModuloCatalogo(consulta=ConsultaDeItens(nova_unidade_de_trabalho))
     app.state.catalogo = ContextoCatalogo(
         nova_unidade_de_trabalho=nova_unidade_de_trabalho,
         relogio=relogio,

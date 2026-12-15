@@ -27,3 +27,12 @@ class EmpresaAtiva:
             if empresa is None:
                 raise EmpresaNaoAtivaError
             return empresa.id
+
+    def obter_fuso_horario(self) -> str:
+        """Fuso IANA da empresa ativa (RN-05): define o "hoje" das datas de negócio dos demais
+        requisitos (ex.: data padrão da venda). Lança ``EmpresaNaoAtivaError`` se não houver."""
+        with self._nova_uow() as uow:
+            empresa = uow.empresas.buscar_ativa()
+            if empresa is None:
+                raise EmpresaNaoAtivaError
+            return empresa.fuso_horario
