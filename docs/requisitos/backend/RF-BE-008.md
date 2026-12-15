@@ -308,7 +308,7 @@ Implementados na fase de testes (RNF-016). Até lá, os critérios de aceite sã
 - Cancelamento de conta de venda sem passar pela venda; cancelamento da venda ignorando contas pagas.
 - Exclusão de conta (`DELETE`) "para limpar" lançamentos; contas sem auditoria.
 - Acesso do `OPERADOR_COMERCIAL`; `OPERADOR_FINANCEIRO` com permissão de escrita em clientes (a alteração é só de leitura).
-- A feature `contasreceber` acessando tabelas de `venda` ou `cliente` diretamente (RNF-BE-05); a venda importando classes internas da conta.
+- A feature `conta_receber` acessando tabelas de `venda` ou `cliente` diretamente (RNF-BE-05); a venda importando classes internas da conta.
 - Nome do cliente ou outros dados pessoais gravados em `descricao` do movimento ou na auditoria (RNF-025).
 
 ## Extensões opcionais (desafios)

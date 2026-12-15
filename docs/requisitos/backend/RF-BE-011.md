@@ -23,7 +23,7 @@ Como **administrador**, quero **um painel com faturamento, contas a receber, con
 
 ## Dependências introduzidas
 
-Nenhuma biblioteca nova (RNF-015). A feature `dashboard` NÃO acessa tabelas de outras features (RNF-BE-05): cada feature de origem expõe uma **porta de consulta somente leitura** (`ConsultaFaturamento` em `venda`, `ConsultaContasReceber` em `contasreceber` e `ConsultaContasPagar` em `contaspagar`), que podem executar agregações SQL próprias. O `dashboard` só compõe as respostas.
+Nenhuma biblioteca nova (RNF-015). A feature `dashboard` NÃO acessa tabelas de outras features (RNF-BE-05): cada feature de origem expõe uma **porta de consulta somente leitura** (`ConsultaFaturamento` em `venda`, `ConsultaContasReceber` em `conta_receber` e `ConsultaContasPagar` em `conta_pagar`), que podem executar agregações SQL próprias. O `dashboard` só compõe as respostas.
 
 ## Premissas assumidas
 
@@ -176,7 +176,7 @@ LIMIT :n;
 
 ### Conjunto de dados de referência
 
-Para o teste de sanidade, carregar (no perfil `dev`) os dados abaixo e consultar com `de=2026-12-01`, `ate=2026-12-31`, `dataReferencia=2026-12-15`.
+Para o teste de sanidade, carregar (no ambiente `dev`, RNF-BE-24) os dados abaixo e consultar com `de=2026-12-01`, `ate=2026-12-31`, `dataReferencia=2026-12-15`.
 
 | Venda | Cliente | Data | Status | Total |
 | --- | --- | --- | --- | ---: |

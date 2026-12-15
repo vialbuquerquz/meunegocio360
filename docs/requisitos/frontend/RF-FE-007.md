@@ -17,6 +17,7 @@ Como **operador comercial**, quero **lançar uma venda com vários itens, ver o 
 - **Formulário de venda** (rascunho) com tabela de itens editável, **total calculado em tempo real**, salvar rascunho, excluir rascunho e **confirmar** (modal de parcelas e primeiro vencimento).
 - **Detalhe** da venda confirmada ou cancelada em modo leitura, com **cancelamento** (motivo obrigatório), resumo das contas a receber geradas e **histórico de auditoria**.
 - Funções de cálculo monetário sem `float` acrescentadas a `shared/lib/moeda.js` (criado em [RF-FE-005](./RF-FE-005.md)).
+- Funções de formatação de datas em `shared/lib` (data `AAAA-MM-DD` como `dd/mm/aaaa`, e data e hora no fuso da empresa), reutilizadas por [RF-FE-008](./RF-FE-008.md) a [RF-FE-011](./RF-FE-011.md) (RNF-FE-28).
 - Item **Vendas** no menu para `ADMIN` e `OPERADOR_COMERCIAL`.
 
 **Fora do escopo:** desconto, frete e impostos; impressão ou PDF do pedido; edição de venda confirmada; devolução parcial; cadastro rápido de cliente ou item dentro da tela (extensão); cobrança e baixa (são de [RF-FE-008](./RF-FE-008.md)).
