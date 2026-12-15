@@ -43,7 +43,8 @@ Nenhuma biblioteca nova (RNF-015). Reutiliza o validador de CPF/CNPJ (RNF-BE-27)
 
 | Operação | `ADMIN` | `OPERADOR_COMERCIAL` | `OPERADOR_FINANCEIRO` |
 | --- | :---: | :---: | :---: |
-| Listar, consultar, cadastrar, editar, inativar/reativar e excluir | ✔ | ✔ | ✘ (`403`) |
+| Listar e consultar | ✔ | ✔ | ✔ (somente leitura; alterado por [RF-BE-008](./RF-BE-008.md)) |
+| Cadastrar, editar, inativar/reativar e excluir | ✔ | ✔ | ✘ (`403`) |
 
 ## Contrato da API
 
@@ -180,10 +181,11 @@ Cenário: Sem empresa ativa
   Quando tento cadastrar um cliente
   Então recebo 422 com code COMPANY_NOT_ACTIVE
 
-Cenário: Perfil financeiro não acessa clientes
+Cenário: Perfil financeiro só consulta clientes
   Dado que estou autenticado como OPERADOR_FINANCEIRO
   Quando envio GET /api/v1/clientes
-  Então recebo 403 com code ACCESS_DENIED
+  Então recebo 200 (leitura necessária às contas a receber, RF-BE-008)
+  E POST, PUT, PATCH e DELETE em /api/v1/clientes retornam 403 com code ACCESS_DENIED
 
 Cenário: Cliente de outra empresa não é visível
   Dado um cliente pertencente a uma empresa inativa antiga

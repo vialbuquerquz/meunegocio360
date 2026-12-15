@@ -34,6 +34,18 @@ Convenções de leitura:
 | F05 | RF-BE-005 | Backend (Núcleo) | Catálogo de produtos e serviços | [`RF-BE-005.md`](./backend/RF-BE-005.md) |
 | F05 | RF-FE-005 | Frontend | Catálogo de produtos e serviços | [`RF-FE-005.md`](./frontend/RF-FE-005.md) |
 | F06 | RF-FE-006 | Frontend | Menu de navegação e rodapé | [`RF-FE-006.md`](./frontend/RF-FE-006.md) |
+| F07 | RF-BE-007 | Backend (Núcleo) | Registro de vendas | [`RF-BE-007.md`](./backend/RF-BE-007.md) |
+| F07 | RF-FE-007 | Frontend | Registro de vendas | [`RF-FE-007.md`](./frontend/RF-FE-007.md) |
+| F08 | RF-BE-008 | Backend (Núcleo) | Contas a receber | [`RF-BE-008.md`](./backend/RF-BE-008.md) |
+| F08 | RF-FE-008 | Frontend | Contas a receber | [`RF-FE-008.md`](./frontend/RF-FE-008.md) |
+| F09 | RF-BE-009 | Backend (Núcleo) | Contas a pagar | [`RF-BE-009.md`](./backend/RF-BE-009.md) |
+| F09 | RF-FE-009 | Frontend | Contas a pagar | [`RF-FE-009.md`](./frontend/RF-FE-009.md) |
+| F10 | RF-BE-010 | Backend (Núcleo) | Fluxo de caixa | [`RF-BE-010.md`](./backend/RF-BE-010.md) |
+| F10 | RF-FE-010 | Frontend | Fluxo de caixa | [`RF-FE-010.md`](./frontend/RF-FE-010.md) |
+| F11 | RF-BE-011 | Backend (Núcleo) | Dashboard comercial e financeiro | [`RF-BE-011.md`](./backend/RF-BE-011.md) |
+| F11 | RF-FE-011 | Frontend | Dashboard comercial e financeiro | [`RF-FE-011.md`](./frontend/RF-FE-011.md) |
+
+As funcionalidades F07 a F11 correspondem a F06 a F10 da especificação original (Registro de Vendas, Contas a Receber, Contas a Pagar, Fluxo de Caixa e Dashboard); a numeração do projeto está deslocada em um porque F06 já foi usada pelo menu de navegação e rodapé. Não há RF-BE-006.
 
 Novos requisitos DEVEM ser acrescentados a esta tabela e criados como um arquivo na pasta de sua camada.
 

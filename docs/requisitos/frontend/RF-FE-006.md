@@ -40,6 +40,18 @@ Fonte única: `navigationItems`. Os perfis vêm de `ACCESS_PROFILES` (`shared/li
 | 5 | Empresa | `/empresa` | ✔ | ✔ | ✔ |
 
 - Os itens dos módulos ainda não implementados só entram na lista quando o respectivo RF for entregue.
+- **Evolução para grupos (a partir de [RF-FE-008](./RF-FE-008.md)):** com a chegada dos módulos de vendas e financeiro, o menu passa a ter até 8 itens, que não cabem em 992 px. Por isso `navigationItems` aceita o campo `grupo`, e os itens passam a ser organizados assim (ordem do menu):
+
+| Ordem | Entrada do menu | Itens | `ADMIN` | `OPERADOR_COMERCIAL` | `OPERADOR_FINANCEIRO` |
+| :---: | --- | --- | :---: | :---: | :---: |
+| 1 | Início | `/` | ✔ | ✔ | ✔ |
+| 2 | Dashboard ([RF-FE-011](./RF-FE-011.md)) | `/dashboard` | ✔ | — | — |
+| 3 | Vendas ([RF-FE-007](./RF-FE-007.md)) | `/vendas` | ✔ | ✔ | — |
+| 4 | **Cadastros** (grupo) | Clientes, Fornecedores, Catálogo | todos | Clientes e Catálogo | Fornecedores |
+| 5 | **Financeiro** (grupo) | Contas a receber ([RF-FE-008](./RF-FE-008.md)), Contas a pagar ([RF-FE-009](./RF-FE-009.md)), Fluxo de caixa ([RF-FE-010](./RF-FE-010.md)) | todos | — | todos |
+| 6 | Empresa | `/empresa` | ✔ | ✔ | ✔ |
+
+- **Grupo:** é um `NavDropdown` do `react-bootstrap` (botão com `aria-expanded`, teclas de seta e `Esc`), exibido somente se tiver ao menos um item permitido ao perfil; não é link. Fica **ativo** (negrito e barra inferior) quando a rota atual pertence a um de seus itens, e o item correspondente tem `aria-current="page"`. No menu recolhido (< 992 px), o grupo aparece como um **título** com os seus itens listados abaixo, sem dropdown aninhado. A configuração central continua sendo a única fonte (RNF-FE-01).
 - **Sem empresa ativa** ([RF-FE-002](./RF-FE-002.md#comportamento-das-guardas)): o `ADMIN` vê um único item, **Cadastrar empresa** (`/empresa/cadastro`); os demais perfis não veem itens de navegação. Nenhum link do menu pode levar a um redirecionamento automático.
 - **Item ativo:** o `NavLink` do React Router define `aria-current="page"`. Rotas filhas mantêm o pai ativo (`/clientes/novo` ativa **Clientes**); **Início** usa `end`. O estado ativo NÃO DEVE depender só de cor (RNF-060): usa **negrito e barra inferior de 3 px** em Preto, vinda do tema.
 - Rótulos dos perfis exibidos ao usuário: "Administrador", "Operador comercial" e "Operador financeiro", em constante única de `shared/lib`.
@@ -103,9 +115,15 @@ Componente `AppFooter` (`shared/ui`), `<footer>` com `bg-footer` (Laranja amarro
 ```gherkin
 Cenário: Menu por perfil
   Dado um OPERADOR_FINANCEIRO com a empresa ativa
-  Então o menu mostra Início, Fornecedores e Empresa, nessa ordem
-  E não mostra Clientes nem Catálogo
+  Então, antes dos grupos de RF-FE-008, o menu mostra Início, Fornecedores e Empresa, nessa ordem, sem Clientes nem Catálogo
+  E, com os grupos, mostra Início, o grupo "Cadastros" (somente Fornecedores), o grupo "Financeiro" (Contas a receber, Contas a pagar e Fluxo de caixa) e Empresa
   E um ADMIN vê todos os itens da tabela de perfis
+
+Cenário: Grupos do menu
+  Dado um OPERADOR_COMERCIAL
+  Então o menu mostra Início, Vendas, o grupo "Cadastros" (Clientes e Catálogo) e Empresa, e não mostra o grupo "Financeiro" nem Dashboard
+  E ao abrir "/contas-receber/12" por um ADMIN o grupo "Financeiro" aparece ativo e "Contas a receber" tem aria-current="page"
+  E em 360 px os grupos aparecem como títulos com os itens abaixo, sem dropdown aninhado
 
 Cenário: Item ativo indicado sem depender de cor
   Dado que estou em "/clientes/novo"

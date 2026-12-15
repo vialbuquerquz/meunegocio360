@@ -6,7 +6,7 @@
 | **Atualizado em** | 18/11/2026 |
 | **Projeto** | `meunegocio360-*` (módulo por serviço) |
 | **Herda de** | [`GERAIS.md`](../GERAIS.md) (todos os RNF se aplicam; aqui só há o que é específico do backend) |
-| **Requisitos funcionais** | [`RF-BE-001.md`](./RF-BE-001.md) a [`RF-BE-005.md`](./RF-BE-005.md) (índice em [`GERAIS.md`](../GERAIS.md#2-requisitos-funcionais)) |
+| **Requisitos funcionais** | [`RF-BE-001.md`](./RF-BE-001.md) a [`RF-BE-011.md`](./RF-BE-011.md) (índice em [`GERAIS.md`](../GERAIS.md#2-requisitos-funcionais)) |
 ## 1. Arquitetura
 
 As regras de arquitetura entre serviços (banco por serviço, contratos, tokens) estão em [`GERAIS.md`](../GERAIS.md#32-microsserviços). A estrutura de pacotes está no [`README.md`](../../../README.md#backend-cada-serviço). Dentro de cada serviço:
