@@ -196,6 +196,15 @@ class RepositorioSqlDeItens:
     def remover(self, item: ItemCatalogo) -> None:
         self._sessao.delete(item)
 
+    def buscar_por_ids(
+        self, empresa_id: uuid.UUID, ids: Sequence[uuid.UUID]
+    ) -> Sequence[ItemCatalogo]:
+        if not ids:
+            return []
+        t = tabela_item
+        consulta = select(ItemCatalogo).where(t.c.empresa_id == empresa_id, t.c.id.in_(ids))
+        return self._sessao.scalars(consulta).unique().all()
+
 
 # Violações de unicidade traduzidas para o erro de negócio correspondente (RNF-BE-15).
 _ERRO_POR_RESTRICAO = {

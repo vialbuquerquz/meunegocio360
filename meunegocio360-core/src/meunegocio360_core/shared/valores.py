@@ -6,7 +6,7 @@ Na saída, sempre 2 casas (``"89.90"``).
 """
 
 import re
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 _FORMATO = re.compile(r"^-?\d+(\.\d{1,2})?$")
 DUAS_CASAS = Decimal("0.01")
@@ -25,3 +25,9 @@ def decimal_monetario(valor: object) -> Decimal:
 def formatar_monetario(valor: Decimal) -> str:
     """``Decimal`` como texto com exatamente 2 casas."""
     return str(valor.quantize(DUAS_CASAS))
+
+
+def arredondar_monetario(valor: Decimal) -> Decimal:
+    """Arredonda a 2 casas *half-up* (``0.075 → 0.08``). O padrão do módulo ``decimal`` é
+    ``ROUND_HALF_EVEN``: cálculos de valores DEVEM passar por aqui (RF-BE-007, RN-04)."""
+    return valor.quantize(DUAS_CASAS, rounding=ROUND_HALF_UP)

@@ -1,6 +1,7 @@
 """Repositórios SQLAlchemy e unidade de trabalho da feature auth."""
 
 import uuid
+from collections.abc import Sequence
 from datetime import datetime
 from types import TracebackType
 from typing import Self
@@ -24,6 +25,13 @@ class RepositorioSqlDeUsuarios:
 
     def buscar_por_id(self, usuario_id: uuid.UUID) -> Usuario | None:
         return self._sessao.get(Usuario, usuario_id)
+
+    def nomes_por_ids(self, ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, str]:
+        if not ids:
+            return {}
+        t = tabela_usuario
+        linhas = self._sessao.execute(select(t.c.id, t.c.nome).where(t.c.id.in_(ids)))
+        return {linha.id: linha.nome for linha in linhas}
 
     def existe_email(self, email: str) -> bool:
         return bool(self._sessao.scalar(select(exists().where(tabela_usuario.c.email == email))))

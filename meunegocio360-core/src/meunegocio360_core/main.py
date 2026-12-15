@@ -32,6 +32,8 @@ from meunegocio360_core.shared.seguranca import (
     ExigirAutenticacaoMiddleware,
     RotaPublica,
 )
+from meunegocio360_core.venda.modulo import TAG_OPENAPI as TAG_VENDAS
+from meunegocio360_core.venda.modulo import configurar_venda
 
 SWAGGER_UI = "/swagger-ui.html"
 OPENAPI = "/openapi.json"
@@ -61,7 +63,7 @@ def create_app(config: Configuracao | None = None) -> FastAPI:
         openapi_url=None if config.producao else OPENAPI,
         redoc_url=None,
         swagger_ui_oauth2_redirect_url=None,
-        openapi_tags=[TAG_EMPRESA, TAG_CLIENTES, TAG_FORNECEDORES, *TAGS_CATALOGO],
+        openapi_tags=[TAG_EMPRESA, TAG_CLIENTES, TAG_FORNECEDORES, *TAGS_CATALOGO, TAG_VENDAS],
         lifespan=ciclo_de_vida,
     )
     app.state.fabrica_de_sessoes = fabrica_de_sessoes
@@ -69,9 +71,22 @@ def create_app(config: Configuracao | None = None) -> FastAPI:
     relogio = RelogioDoSistema()
     modulo_auth = configurar_auth(app, config, fabrica_de_sessoes, relogio)
     modulo_empresa = configurar_empresa(app, fabrica_de_sessoes, relogio)
-    configurar_cliente(app, fabrica_de_sessoes, relogio, modulo_empresa.empresa_ativa)
-    configurar_fornecedor(app, fabrica_de_sessoes, relogio, modulo_empresa.empresa_ativa)
-    configurar_catalogo(app, fabrica_de_sessoes, relogio, modulo_empresa.empresa_ativa)
+    empresa_ativa = modulo_empresa.empresa_ativa
+    modulo_cliente = configurar_cliente(app, fabrica_de_sessoes, relogio, empresa_ativa)
+    configurar_fornecedor(app, fabrica_de_sessoes, relogio, empresa_ativa)
+    modulo_catalogo = configurar_catalogo(app, fabrica_de_sessoes, relogio, empresa_ativa)
+    modulo_venda = configurar_venda(
+        app,
+        fabrica_de_sessoes,
+        relogio,
+        empresa_ativa,
+        clientes=modulo_cliente.consulta,
+        itens=modulo_catalogo.consulta,
+        usuarios=modulo_auth.consulta_de_usuarios,
+    )
+    # RF-BE-007 (RN-13): cliente e item usados em vendas não são excluídos, só inativados.
+    modulo_cliente.registrar_verificador_de_vinculo(modulo_venda.verificador_de_cliente)
+    modulo_catalogo.registrar_verificador_de_vinculo(modulo_venda.verificador_de_item)
     app.include_router(saude.router)
     registrar_tratadores(app, producao=config.producao)
 

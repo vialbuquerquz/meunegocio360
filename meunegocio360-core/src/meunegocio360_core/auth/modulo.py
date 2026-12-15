@@ -1,6 +1,6 @@
 """Interface pública da feature auth para a aplicação (RNF-BE-05): monta as dependências,
 registra o router e expõe o que a aplicação precisa (verificador de token, rotas públicas,
-seed e limpeza agendada)."""
+seed, limpeza agendada e a consulta pública dos nomes de usuários)."""
 
 import asyncio
 import logging
@@ -14,6 +14,7 @@ from meunegocio360_core.auth.api.cookies import CookieDeRefresh
 from meunegocio360_core.auth.api.dependencias import ContextoAuth
 from meunegocio360_core.auth.api.problemas import registrar_traducoes
 from meunegocio360_core.auth.application.comum import EmissorDeSessao, PoliticaDeAutenticacao
+from meunegocio360_core.auth.application.consulta_publica import ConsultaDeUsuarios
 from meunegocio360_core.auth.application.manutencao import (
     LimparRefreshTokens,
     SemearUsuariosDeDesenvolvimento,
@@ -38,6 +39,7 @@ _log = logging.getLogger("meunegocio360.auth")
 class ModuloAuth:
     verificador_de_token: VerificadorDeToken
     rotas_publicas: tuple[RotaPublica, ...]
+    consulta_de_usuarios: ConsultaDeUsuarios
     _contexto: ContextoAuth
 
     def semear_usuarios_de_desenvolvimento(self, config: Configuracao) -> None:
@@ -128,5 +130,6 @@ def configurar_auth(
             RotaPublica("POST", f"{api.PREFIXO}/refresh"),
             RotaPublica("POST", f"{api.PREFIXO}/logout"),
         ),
+        consulta_de_usuarios=ConsultaDeUsuarios(contexto.nova_unidade_de_trabalho),
         _contexto=contexto,
     )

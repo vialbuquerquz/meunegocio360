@@ -18,7 +18,7 @@ from meunegocio360_core.cliente.domain.erros import (
 from meunegocio360_core.cliente.domain.portas import FiltroDeClientes
 from meunegocio360_core.cliente.infra.orm import UK_EMPRESA_DOCUMENTO, tabela_cliente
 from meunegocio360_core.shared.banco import FabricaDeSessoes
-from meunegocio360_core.shared.busca import nome_ou_documento, por_situacao
+from meunegocio360_core.shared.busca import contem, nome_ou_documento, por_situacao
 from meunegocio360_core.shared.dominio import VersaoDesatualizadaError
 
 # Campos aceitos no ``sort`` (lista fechada, RNF-BE-16) e a coluna de cada um.
@@ -91,6 +91,18 @@ class RepositorioSqlDeClientes:
 
     def remover(self, cliente: Cliente) -> None:
         self._sessao.delete(cliente)
+
+    def buscar_por_ids(self, empresa_id: uuid.UUID, ids: Sequence[uuid.UUID]) -> Sequence[Cliente]:
+        if not ids:
+            return []
+        t = tabela_cliente
+        consulta = select(Cliente).where(t.c.empresa_id == empresa_id, t.c.id.in_(ids))
+        return self._sessao.scalars(consulta).all()
+
+    def ids_por_nome(self, empresa_id: uuid.UUID, q: str) -> Sequence[uuid.UUID]:
+        t = tabela_cliente
+        consulta = select(t.c.id).where(t.c.empresa_id == empresa_id, contem(t.c.nome, q))
+        return self._sessao.scalars(consulta).all()
 
 
 class UnidadeDeTrabalhoSql:

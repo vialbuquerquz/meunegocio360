@@ -1,6 +1,7 @@
 """Interfaces que o domínio e os casos de uso esperam; ``infra`` as implementa (RNF-010)."""
 
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Protocol
@@ -19,6 +20,10 @@ class RepositorioDeUsuarios(Protocol):
     def existe_email(self, email: str) -> bool: ...
 
     def adicionar(self, usuario: Usuario) -> None: ...
+
+    def nomes_por_ids(self, ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, str]:
+        """Nome de cada usuário (ativo ou não) com os ``ids`` pedidos."""
+        ...
 
 
 class RepositorioDeRefreshTokens(Protocol):
