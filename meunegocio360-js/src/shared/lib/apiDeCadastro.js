@@ -13,14 +13,23 @@ export function criarApiDeCadastro(base) {
   const caminho = (id) => `${base}/${encodeURIComponent(id)}`
 
   return Object.freeze({
-    /** GET {base} → { content, page, size, totalElements, totalPages } (RNF-BE-13). */
-    listar({ q, situacao, page, size, signal }) {
+    /**
+     * GET {base} → { content, page, size, totalElements, totalPages } (RNF-BE-13).
+     * Filtros extras do recurso (ex.: `tipo` e `categoriaId` do catálogo,
+     * RF-BE-005) são repassados à API; os vazios não vão na URL.
+     */
+    listar({ q, situacao, page, size, signal, ...extras }) {
       const parametros = new URLSearchParams({
         situacao,
         page: String(page),
         size: String(size),
       })
       if (q) parametros.set('q', q)
+      Object.entries(extras).forEach(([chave, valor]) => {
+        if (valor !== undefined && valor !== null && valor !== '') {
+          parametros.set(chave, String(valor))
+        }
+      })
       return requisicao(`${base}?${parametros}`, { signal })
     },
 

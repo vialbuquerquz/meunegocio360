@@ -22,6 +22,9 @@ const OPCOES_SITUACAO = [
  * @param {string} props.situacao
  * @param {(q: string) => void} props.aoBuscar
  * @param {(situacao: string) => void} props.aoMudarSituacao
+ * @param {import('react').ReactNode} [props.children]  filtros extras da
+ *   listagem (ex.: Tipo e Categoria do catálogo, RF-FE-005), cada um em uma
+ *   coluna da grade (`col-sm-6 col-lg-…`)
  */
 export function ListToolbar({
   id,
@@ -30,7 +33,9 @@ export function ListToolbar({
   situacao,
   aoBuscar,
   aoMudarSituacao,
+  children,
 }) {
+  const comExtras = Boolean(children)
   const [texto, setTexto] = useState(q)
   const [qAnterior, setQAnterior] = useState(q)
   const temporizador = useRef(null)
@@ -65,7 +70,10 @@ export function ListToolbar({
       onSubmit={aoEnviar}
       className="row g-3 align-items-end mb-3"
     >
-      <Form.Group className="col-md-8" controlId={`${id}-busca`}>
+      <Form.Group
+        className={comExtras ? 'col-12 col-lg' : 'col-md-8'}
+        controlId={`${id}-busca`}
+      >
         <Form.Label>{rotuloBusca}</Form.Label>
         <Form.Control
           type="search"
@@ -75,7 +83,11 @@ export function ListToolbar({
           maxLength={150}
         />
       </Form.Group>
-      <Form.Group className="col-md-4" controlId={`${id}-situacao`}>
+      {children}
+      <Form.Group
+        className={comExtras ? 'col-sm-6 col-lg-2' : 'col-md-4'}
+        controlId={`${id}-situacao`}
+      >
         <Form.Label>Situação</Form.Label>
         <Form.Select
           value={situacao}

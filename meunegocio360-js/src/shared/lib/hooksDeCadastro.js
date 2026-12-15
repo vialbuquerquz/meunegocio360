@@ -9,19 +9,23 @@ import { SITUACAO } from './useUrlFilters.js'
 const MAXIMO_DE_SUGESTOES = 10
 
 /**
- * Hooks de dados de um cadastro de pessoas (RNF-FE-04), criados uma vez por
- * feature a partir da sua API (criarApiDeCadastro).
+ * Hooks de dados de um cadastro (clientes, fornecedores, catálogo; RNF-FE-04),
+ * criados uma vez por feature a partir da sua API (criarApiDeCadastro).
  *
  * - `useBusca` é a busca ÚNICA da lista e do seletor (RF-FE-003, "Seletor"):
  *   cada combinação de parâmetros é uma consulta própria e o `signal` cancela a
  *   anterior, então um resultado atrasado nunca sobrescreve o novo.
  * - Toda escrita invalida as buscas e os detalhes em cache: a lista se atualiza
- *   sem recarregar a página.
+ *   sem recarregar a página. `relacionados` invalida também outros recursos
+ *   que exibem dados deste (ex.: renomear uma categoria atualiza a lista de
+ *   itens do catálogo, RF-FE-005, "Pontos de atenção").
  *
- * @param {{recurso: string, api: ReturnType<typeof import('./apiDeCadastro.js').criarApiDeCadastro>}} opcoes
- *   `recurso` é a raiz das chaves do TanStack Query, ex.: "clientes".
+ * @param {object} opcoes
+ * @param {string} opcoes.recurso  raiz das chaves do TanStack Query, ex.: "clientes"
+ * @param {ReturnType<typeof import('./apiDeCadastro.js').criarApiDeCadastro>} opcoes.api
+ * @param {string[]} [opcoes.relacionados]  raízes de outros recursos a invalidar
  */
-export function criarHooksDeCadastro({ recurso, api }) {
+export function criarHooksDeCadastro({ recurso, api, relacionados = [] }) {
   const chaves = Object.freeze({
     todas: [recurso],
     busca: (parametros) => [recurso, 'busca', parametros],
@@ -45,10 +49,14 @@ export function criarHooksDeCadastro({ recurso, api }) {
     })
   }
 
-  /** Sugestões do seletor: somente ATIVOS, até 10, pela mesma busca da lista. */
-  function useSugestoes(termo, enabled) {
+  /**
+   * Sugestões do seletor: somente ATIVOS, até 10, pela mesma busca da lista.
+   * `filtros` fixos do seletor vão à API (ex.: `{ tipo: 'PRODUTO' }`, RF-FE-005).
+   */
+  function useSugestoes(termo, enabled, filtros) {
     return useBusca(
       {
+        ...filtros,
         q: termo,
         situacao: SITUACAO.ATIVO,
         page: 0,
@@ -71,7 +79,11 @@ export function criarHooksDeCadastro({ recurso, api }) {
     return useMutation({
       mutationFn,
       onSettled: () =>
-        queryClient.invalidateQueries({ queryKey: chaves.todas }),
+        Promise.all(
+          [recurso, ...relacionados].map((raiz) =>
+            queryClient.invalidateQueries({ queryKey: [raiz] }),
+          ),
+        ),
     })
   }
 

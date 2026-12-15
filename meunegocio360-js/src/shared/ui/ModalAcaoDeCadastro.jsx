@@ -5,11 +5,11 @@ const MENSAGEM_INDISPONIVEL =
   'Não foi possível concluir agora. Verifique sua conexão e tente novamente.'
 
 /**
- * Confirmação de inativação e de exclusão (RF-FE-003 e RF-FE-004,
+ * Confirmação de inativação e de exclusão (RF-FE-003, RF-FE-004 e RF-FE-005,
  * "Comportamentos e mensagens"). Com *_HAS_HISTORY, o modal continua aberto com
  * a mensagem de negócio do recurso e o botão passa a ser "Inativar ...".
  */
-export function ModalAcaoPessoa({
+export function ModalAcaoDeCadastro({
   textos,
   modal,
   ocupado,
@@ -48,9 +48,8 @@ export function ModalAcaoPessoa({
       )}
       {!historico && modal?.tipo === 'inativar' && (
         <p className="mb-0">
-          {textos.perguntaInativar} <strong>{nome}</strong>? Ele deixa de
-          aparecer na lista de ativos e nas buscas de outras telas, e pode ser
-          reativado depois.
+          {textos.perguntaInativar} <strong>{nome}</strong>?{' '}
+          {textos.efeitoInativar}
         </p>
       )}
     </ConfirmModal>

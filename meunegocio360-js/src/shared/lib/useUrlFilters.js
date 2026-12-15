@@ -15,23 +15,43 @@ function paginaValida(texto) {
   return Number.isInteger(numero) && numero >= 0 ? numero : 0
 }
 
+const SEM_EXTRAS = Object.freeze({})
+
 /**
  * Busca, situação e página de uma listagem guardadas na URL (`?q=&situacao=&page=`,
  * RNF-FE-27): recarregar a página ou compartilhar o link mantém o resultado.
- * Valores inválidos na URL voltam ao padrão; mudar a busca ou a situação volta à
+ * Valores inválidos na URL voltam ao padrão; mudar a busca ou um filtro volta à
  * primeira página. Os valores padrão não são escritos na URL.
+ *
+ * `extras` declara filtros adicionais da listagem, também na URL (ex.: `tipo` e
+ * `categoriaId` do catálogo, RF-FE-005). Cada um tem padrão vazio e uma função
+ * `valido` opcional; um valor inválido na URL é ignorado. Passe um objeto
+ * estável (constante de módulo).
+ *
+ * @param {object} [opcoes]
+ * @param {string} [opcoes.situacaoPadrao]
+ * @param {Record<string, {valido?: (valor: string) => boolean}>} [opcoes.extras]
  */
-export function useUrlFilters({ situacaoPadrao = SITUACAO.ATIVO } = {}) {
+export function useUrlFilters({
+  situacaoPadrao = SITUACAO.ATIVO,
+  extras = SEM_EXTRAS,
+} = {}) {
   const [parametros, setParametros] = useSearchParams()
+  const chavesExtras = Object.keys(extras)
 
   const filtros = useMemo(() => {
     const situacao = parametros.get('situacao')
-    return {
+    const lidos = {
       q: parametros.get('q') ?? '',
       situacao: SITUACOES.includes(situacao) ? situacao : situacaoPadrao,
       page: paginaValida(parametros.get('page')),
     }
-  }, [parametros, situacaoPadrao])
+    Object.entries(extras).forEach(([chave, { valido }]) => {
+      const valor = parametros.get(chave) ?? ''
+      lidos[chave] = valor === '' || !valido || valido(valor) ? valor : ''
+    })
+    return lidos
+  }, [parametros, situacaoPadrao, extras])
 
   const definir = useCallback(
     (mudancas) => {
@@ -45,17 +65,21 @@ export function useUrlFilters({ situacaoPadrao = SITUACAO.ATIVO } = {}) {
           }
           escrever('q', mudancas.q, '')
           escrever('situacao', mudancas.situacao, situacaoPadrao)
+          Object.keys(extras).forEach((chave) =>
+            escrever(chave, mudancas[chave], ''),
+          )
           // Nova busca ou novo filtro: volta à primeira página.
-          const pagina =
-            mudancas.page ??
-            ('q' in mudancas || 'situacao' in mudancas ? 0 : undefined)
+          const mudouFiltro = ['q', 'situacao', ...Object.keys(extras)].some(
+            (chave) => chave in mudancas,
+          )
+          const pagina = mudancas.page ?? (mudouFiltro ? 0 : undefined)
           escrever('page', pagina, 0)
           return proximos
         },
         { replace: 'q' in mudancas && !('page' in mudancas) },
       )
     },
-    [setParametros, situacaoPadrao],
+    [setParametros, situacaoPadrao, extras],
   )
 
   const limpar = useCallback(
@@ -63,7 +87,10 @@ export function useUrlFilters({ situacaoPadrao = SITUACAO.ATIVO } = {}) {
     [setParametros],
   )
 
-  const filtrado = filtros.q !== '' || filtros.situacao !== situacaoPadrao
+  const filtrado =
+    filtros.q !== '' ||
+    filtros.situacao !== situacaoPadrao ||
+    chavesExtras.some((chave) => filtros[chave] !== '')
 
   return { filtros, definir, limpar, filtrado }
 }
