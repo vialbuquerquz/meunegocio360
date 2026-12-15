@@ -13,11 +13,11 @@ export const CADASTRO_CLIENTES = Object.freeze({
     plural: 'clientes',
     rota: '/clientes',
     codigos: {
-      documentoDuplicado: 'CUSTOMER_DOCUMENT_DUPLICATE',
+      duplicado: 'CUSTOMER_DOCUMENT_DUPLICATE',
       naoEncontrado: 'CUSTOMER_NOT_FOUND',
       historico: 'CUSTOMER_HAS_HISTORY',
     },
-    mensagemDocumentoDuplicado:
+    mensagemDuplicado:
       'Já existe um cliente com este documento. Ele pode estar inativo; busque por ele e reative.',
     mensagemHistorico:
       'Este cliente possui vendas ou ordens de serviço vinculadas e não pode ser excluído. Você pode inativá-lo.',

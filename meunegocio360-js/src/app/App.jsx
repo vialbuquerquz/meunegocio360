@@ -24,6 +24,14 @@ import {
   PERFIS_CLIENTES,
 } from '../features/clientes/index.js'
 import {
+  CategoriasPage,
+  EditarItemPage,
+  ItemSelectDemoPage,
+  ListaCatalogoPage,
+  NovoItemPage,
+  PERFIS_CATALOGO,
+} from '../features/catalogo/index.js'
+import {
   EditarFornecedorPage,
   FornecedorSelectDemoPage,
   ListaFornecedoresPage,
@@ -152,6 +160,32 @@ export default function App() {
                         <Route
                           path="/dev/fornecedor-select"
                           element={<FornecedorSelectDemoPage />}
+                        />
+                      )}
+                    </Route>
+                    {/* Catálogo (RF-FE-005): ADMIN e OPERADOR_COMERCIAL. */}
+                    <Route
+                      element={
+                        <RequireRole perfis={PERFIS_CATALOGO}>
+                          <Outlet />
+                        </RequireRole>
+                      }
+                    >
+                      <Route path="/catalogo" element={<ListaCatalogoPage />} />
+                      <Route path="/catalogo/novo" element={<NovoItemPage />} />
+                      <Route
+                        path="/catalogo/categorias"
+                        element={<CategoriasPage />}
+                      />
+                      <Route
+                        path="/catalogo/:id"
+                        element={<EditarItemPage />}
+                      />
+                      {/* Rota de apoio do ItemCatalogoSelect: só em desenvolvimento. */}
+                      {ItemSelectDemoPage && (
+                        <Route
+                          path="/dev/item-select"
+                          element={<ItemSelectDemoPage />}
                         />
                       )}
                     </Route>

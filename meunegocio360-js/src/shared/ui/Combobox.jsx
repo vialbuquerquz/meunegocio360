@@ -18,8 +18,10 @@ const MINIMO_DE_CARACTERES = 2
  * @param {object|null} props.value  valor selecionado
  * @param {(valor: object|null) => void} props.onChange
  * @param {string} props.label
- * @param {(termo: string, habilitado: boolean) => import('@tanstack/react-query').UseQueryResult<object[]>} props.useSugestoes
+ * @param {(termo: string, habilitado: boolean, filtros?: object) => import('@tanstack/react-query').UseQueryResult<object[]>} props.useSugestoes
  *   hook de busca (referência estável), cujo `data` é a lista de opções
+ * @param {object} [props.filtrosDasSugestoes]  filtros fixos repassados à
+ *   busca (ex.: `{ tipo: 'PRODUTO' }` no ItemCatalogoSelect, RF-FE-005)
  * @param {(opcao: object) => object} props.paraValor  opção → valor guardado
  * @param {(valor: object|null) => string} props.textoDoValor  texto do campo
  * @param {(opcao: object) => import('react').ReactNode} props.renderizarOpcao
@@ -35,6 +37,7 @@ export function Combobox({
   onChange,
   label,
   useSugestoes,
+  filtrosDasSugestoes,
   paraValor,
   textoDoValor,
   renderizarOpcao,
@@ -64,7 +67,7 @@ export function Combobox({
   const digitado = texto.trim()
   const termo = useDebounce(digitado)
   const buscar = aberto && termo.length >= MINIMO_DE_CARACTERES
-  const consulta = useSugestoes(termo, buscar)
+  const consulta = useSugestoes(termo, buscar, filtrosDasSugestoes)
   const aguardandoDebounce =
     aberto && digitado.length >= MINIMO_DE_CARACTERES && digitado !== termo
   const opcoes =

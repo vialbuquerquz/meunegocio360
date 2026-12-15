@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { ApiError } from './http.js'
 
 /**
- * Inativar, reativar e excluir registros a partir da lista, comum a clientes e
- * fornecedores (RF-FE-003 e RF-FE-004, "Comportamentos e mensagens"). Decisões
+ * Inativar, reativar e excluir registros a partir da lista, comum a todos os
+ * cadastros (RF-FE-003, RF-FE-004 e RF-FE-005, "Comportamentos e mensagens"). Decisões
  * pelo `code` do erro (RNF-FE-14), com os códigos e textos do cadastro.
  *
  * modal: { tipo: 'inativar' | 'excluir', registro, falha } — falha 'historico'
@@ -13,7 +13,7 @@ import { ApiError } from './http.js'
  *
  * @param {{textos: object, hooks: object}} cadastro
  */
-export function useAcoesPessoa({ textos, hooks }) {
+export function useAcoesDeCadastro({ textos, hooks }) {
   const alterarSituacao = hooks.useAlterarSituacao()
   const excluir = hooks.useExcluir()
   const [modal, setModal] = useState(null)

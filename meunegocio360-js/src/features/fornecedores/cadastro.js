@@ -14,11 +14,11 @@ export const CADASTRO_FORNECEDORES = Object.freeze({
     plural: 'fornecedores',
     rota: '/fornecedores',
     codigos: {
-      documentoDuplicado: 'SUPPLIER_DOCUMENT_DUPLICATE',
+      duplicado: 'SUPPLIER_DOCUMENT_DUPLICATE',
       naoEncontrado: 'SUPPLIER_NOT_FOUND',
       historico: 'SUPPLIER_HAS_HISTORY',
     },
-    mensagemDocumentoDuplicado:
+    mensagemDuplicado:
       'Já existe um fornecedor com este documento. Ele pode estar inativo; busque por ele e reative.',
     mensagemHistorico:
       'Este fornecedor possui pedidos de compra ou contas a pagar vinculados e não pode ser excluído. Você pode inativá-lo.',
