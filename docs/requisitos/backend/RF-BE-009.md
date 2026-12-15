@@ -219,14 +219,14 @@ RNF-096, RNF-097, RNF-033, RNF-025, RNF-054, RNF-BE-04, RNF-BE-05, RNF-BE-15, RN
 Implementados na fase de testes (RNF-016). Até lá, os critérios de aceite são verificados manualmente na Swagger UI.
 
 - **Unitários:** situação efetiva por data e fuso, transições, baixa/estorno/cancelamento, com relógio **simulado**.
-- **Web (`MockMvc`):** matriz de perfis, formato dos erros, valores como *string*.
-- **Integração (Testcontainers):** atomicidade baixa + movimento + auditoria, unicidade por `(conta_pagar_id, sequencia_baixa)`, baixas concorrentes, `CHECK`s, migration que acrescenta `conta_pagar_id` sobre dados existentes e bloqueio de exclusão de fornecedor.
+- **Web (`TestClient` do FastAPI):** matriz de perfis, formato dos erros, valores como *string*.
+- **Integração (Testcontainers com PostgreSQL):** atomicidade baixa + movimento + auditoria, unicidade por `(conta_pagar_id, sequencia_baixa)`, baixas concorrentes, `CHECK`s, migration que acrescenta `conta_pagar_id` sobre dados existentes e bloqueio de exclusão de fornecedor.
 
 ## Pontos de atenção ao revisar código gerado por IA
 
 - Cópia da feature de contas a receber com nomes trocados, **duplicando** a lógica de situação efetiva, baixa e estorno em vez de reutilizar o que for comum (sem criar acoplamento entre as features, RNF-BE-05): se houver abstração compartilhada, ela fica em `shared` sem regra de negócio específica.
 - Baixa que cria **entrada** em vez de **saída** (sinal trocado) ou usa o `tipo` errado no estorno.
-- Mesmos riscos de [RF-BE-008](./RF-BE-008.md#pontos-de-atenção-ao-revisar-código-gerado-por-ia): `VENCIDA` gravada, baixa sem atomicidade, estorno que edita o movimento, `double` para valores, exclusão de contas.
+- Mesmos riscos de [RF-BE-008](./RF-BE-008.md#pontos-de-atenção-ao-revisar-código-gerado-por-ia): `VENCIDA` gravada, baixa sem atomicidade, estorno que edita o movimento, `float` para valores, exclusão de contas.
 - Totais de contas a pagar e a receber misturados em uma única consulta ou tabela.
 - `fornecedorId` de outra empresa aceito; fornecedor inativo aceito; `semFornecedor` ignorado.
 - Edição da migration anterior de `movimento_caixa` em vez de criar uma nova (RNF-BE-20).

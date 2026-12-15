@@ -16,14 +16,14 @@ Como **operador comercial**, quero **lançar uma venda com vários itens, ver o 
 - **Lista de vendas** com busca, filtros (status, cliente, período) e paginação.
 - **Formulário de venda** (rascunho) com tabela de itens editável, **total calculado em tempo real**, salvar rascunho, excluir rascunho e **confirmar** (modal de parcelas e primeiro vencimento).
 - **Detalhe** da venda confirmada ou cancelada em modo leitura, com **cancelamento** (motivo obrigatório), resumo das contas a receber geradas e **histórico de auditoria**.
-- Funções de cálculo monetário sem `float` em `shared/lib/money.js`.
+- Funções de cálculo monetário sem `float` acrescentadas a `shared/lib/moeda.js` (criado em [RF-FE-005](./RF-FE-005.md)).
 - Item **Vendas** no menu para `ADMIN` e `OPERADOR_COMERCIAL`.
 
 **Fora do escopo:** desconto, frete e impostos; impressão ou PDF do pedido; edição de venda confirmada; devolução parcial; cadastro rápido de cliente ou item dentro da tela (extensão); cobrança e baixa (são de [RF-FE-008](./RF-FE-008.md)).
 
 ## Dependências introduzidas
 
-Nenhuma biblioteca nova (RNF-015). Usa React Hook Form (`useFieldArray` para a tabela de itens), Zod, TanStack Query e `react-bootstrap`. O cálculo monetário é próprio, com inteiros (`BigInt`) em `shared/lib/money.js`; o campo de moeda é o de [RF-FE-005](./RF-FE-005.md) (se ainda estiver dentro de `features/catalogo`, é extraído para `shared/ui` sem duplicar, RNF-FE-01).
+Nenhuma biblioteca nova (RNF-015). Usa React Hook Form (`useFieldArray` para a tabela de itens), Zod, TanStack Query e `react-bootstrap`. O cálculo monetário é próprio, com inteiros (`BigInt`), acrescentado a `shared/lib/moeda.js` (que já faz máscara e conversão em texto, sem `Number`); o campo de moeda é o de [RF-FE-005](./RF-FE-005.md) (se ainda estiver dentro de `features/catalogo`, é extraído para `shared/ui` sem duplicar, RNF-FE-01).
 
 ## Telas e rotas
 
@@ -56,7 +56,7 @@ Estados da lista (RNF-062): carregamento, **vazio sem filtro** ("Nenhuma venda r
 | Total (R$) | Texto calculado | Somente leitura | — |
 | Ação | Botão **Remover** (rótulo acessível "Remover {nome do item}") | — | — |
 
-- **Total da linha** = quantidade × preço, arredondado a 2 casas com *half-up*; **total da venda** = soma dos totais das linhas. O cálculo usa `shared/lib/money.js` com inteiros (quantidade em milésimos, preço em centavos), nunca `Number`/`float` (RNF-FE-28), e reproduz a regra do servidor ([RF-BE-007 (RN-04)](../backend/RF-BE-007.md#regras-de-negócio)): `2,5 × 89,90 = 224,75`; `1,5 × 0,05 = 0,08`.
+- **Total da linha** = quantidade × preço, arredondado a 2 casas com *half-up*; **total da venda** = soma dos totais das linhas. O cálculo usa `shared/lib/moeda.js` com inteiros (quantidade em milésimos, preço em centavos), nunca `Number`/`float` (RNF-FE-28), e reproduz a regra do servidor ([RF-BE-007 (RN-04)](../backend/RF-BE-007.md#regras-de-negócio)): `2,5 × 89,90 = 224,75`; `1,5 × 0,05 = 0,08`.
 - O total aparece em um bloco fixo ao fim da tabela ("Total da venda: R$ 374,75"), em região `aria-live="polite"` para leitores de tela. É uma **prévia**: depois de salvar, a tela passa a exibir o total devolvido pelo servidor, que é a fonte da verdade.
 - Em 360 px, cada linha vira um **cartão** (rótulos visíveis acima dos campos), sem rolagem horizontal da página.
 - Ao adicionar o mesmo item duas vezes, cria-se outra linha (permitido pelo backend).
@@ -207,7 +207,7 @@ RNF-FE-01, RNF-FE-03, RNF-FE-04, RNF-FE-16, RNF-FE-20 a RNF-FE-23, RNF-FE-25, RN
 
 Implementados na fase de testes (RNF-016). Até lá, os critérios de aceite são verificados manualmente no navegador, contra o backend local.
 
-- **Unitários:** `money.js` (quantidade × preço, arredondamento *half-up*, soma, conversões *string* ↔ inteiros, sem `float`), *schema* Zod da venda e das linhas, `useUrlFilters` com os filtros de vendas.
+- **Unitários:** `moeda.js` (quantidade × preço, arredondamento *half-up*, soma, conversões *string* ↔ inteiros, sem `float`), *schema* Zod da venda e das linhas, `useUrlFilters` com os filtros de vendas.
 - **Componente/integração (Vitest + RTL + MSW):** formulário (total em tempo real, adicionar/remover linhas, erros por linha), modal de confirmação, cancelamento (inclusive `SALE_HAS_PAID_RECEIVABLES` simulado), lista (estados, filtros e URL) e acesso por perfil.
 - **Acessibilidade:** `vitest-axe` na lista, no formulário (com itens), no detalhe e nos modais.
 

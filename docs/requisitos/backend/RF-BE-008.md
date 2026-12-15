@@ -296,15 +296,15 @@ RNF-096, RNF-097, RNF-033, RNF-025, RNF-054, RNF-BE-04, RNF-BE-05, RNF-BE-15, RN
 Implementados na fase de testes (RNF-016). Até lá, os critérios de aceite são verificados manualmente na Swagger UI.
 
 - **Unitários:** situação efetiva por data e fuso (virada de dia, vencimento hoje), transições (RN-03), baixa/estorno/cancelamento, edição por origem (RN-09), divisão de parcelas, com relógio **simulado**.
-- **Web (`MockMvc`):** matriz de perfis (inclusive leitura de clientes pelo financeiro), formato dos erros, valores como *string*.
-- **Integração (Testcontainers):** atomicidade baixa + movimento + auditoria, unicidade por `(conta_receber_id, sequencia_baixa)` e por `estorna_movimento_id`, baixas concorrentes (duas threads), `CHECK`s, geração e cancelamento pela venda.
+- **Web (`TestClient` do FastAPI):** matriz de perfis (inclusive leitura de clientes pelo financeiro), formato dos erros, valores como *string*.
+- **Integração (Testcontainers com PostgreSQL):** atomicidade baixa + movimento + auditoria, unicidade por `(conta_receber_id, sequencia_baixa)` e por `estorna_movimento_id`, baixas concorrentes (duas threads), `CHECK`s, geração e cancelamento pela venda.
 
 ## Pontos de atenção ao revisar código gerado por IA
 
 - Status `VENCIDA` gravado no banco e mantido por tarefa agendada; comparação de datas no fuso do servidor em vez do da empresa; vencimento "hoje" tratado como vencido.
 - Baixa que altera o status e **não** cria o movimento (ou o contrário) por estarem em transações diferentes; baixa sem idempotência (duplo clique gera dois movimentos); `409`/`422` trocados por `500` na violação de unicidade.
 - Estorno que **edita** ou apaga o movimento original, em vez de criar o lançamento oposto.
-- Valor como `double`; `valor` aceito `0` ou negativo; parcelas cuja soma difere do total da venda (resíduo perdido).
+- Valor como `float`; `valor` aceito `0` ou negativo; parcelas cuja soma difere do total da venda (resíduo perdido).
 - Cancelamento de conta de venda sem passar pela venda; cancelamento da venda ignorando contas pagas.
 - Exclusão de conta (`DELETE`) "para limpar" lançamentos; contas sem auditoria.
 - Acesso do `OPERADOR_COMERCIAL`; `OPERADOR_FINANCEIRO` com permissão de escrita em clientes (a alteração é só de leitura).

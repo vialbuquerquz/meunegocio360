@@ -61,7 +61,7 @@ Efeito de `situacao` (`TODAS`, `ABERTA`, `VENCIDA`, `PAGA`; padrão `TODAS`) nos
 | RN-05 | **Contas a pagar** e **contas a receber** são calculadas em consultas **separadas** e devolvidas em blocos distintos; nenhum total mistura os dois (reforça [RF-BE-009 (RN-10)](./RF-BE-009.md#regras-de-negócio)). |
 | RN-06 | **Validação dos filtros:** `de` e `ate` são opcionais (padrão: primeiro dia do mês corrente e hoje), com `de ≤ ate` e intervalo de até 366 dias (`400` `VALIDATION_ERROR`); `clienteId` DEVE existir na empresa (`422` `CUSTOMER_INVALID`; cliente **inativo** é aceito, pois pode ter histórico); `situacao` e `topClientes` fora dos valores permitidos retornam `400` `VALIDATION_ERROR`. |
 | RN-07 | **Consistência:** a resposta é calculada em uma única leitura consistente (uma transação somente leitura), para que os blocos reflitam o mesmo instante (`geradoEm`). |
-| RN-08 | **Valores** sempre em *string* decimal; somas feitas no banco (`NUMERIC`) e no `BigDecimal`, nunca em `double`. |
+| RN-08 | **Valores** sempre em *string* decimal; somas feitas no banco (`NUMERIC`) e com `Decimal`, nunca em `float`. |
 | RN-09 | **Somente leitura:** o endpoint não altera dados e NÃO grava auditoria; não expõe documentos, e-mails nem telefones de clientes (apenas `id` e `nome`, RNF-025). |
 | RN-10 | **Desempenho:** a consulta DEVERIA responder em p95 ≤ 500 ms com a base de teste (RNF-053), apoiada pelos índices `(empresa_id, status, data_venda)` de `venda` e `(empresa_id, status, vencimento)` das contas. |
 
@@ -293,15 +293,15 @@ RNF-096, RNF-033, RNF-025, RNF-053, RNF-BE-05, RNF-BE-15, RNF-BE-16, RNF-BE-23, 
 Implementados na fase de testes (RNF-016). Até lá, os critérios de aceite são verificados manualmente na Swagger UI, comparando com as consultas SQL de sanidade.
 
 - **Unitários:** cálculo de ticket médio e taxa (arredondamento), classificação em `aVencer`/`vencido`/`pago` com `dataReferencia`, efeito de `situacao` nos grupos, validação de filtros.
-- **Web (`MockMvc`):** matriz de perfis (somente `ADMIN`), formato dos erros, valores como *string*.
-- **Integração (Testcontainers):** o **conjunto de dados de referência** com todos os resultados esperados, combinações de filtros, comparação automática com as consultas SQL de sanidade e plano de execução usando os índices.
+- **Web (`TestClient` do FastAPI):** matriz de perfis (somente `ADMIN`), formato dos erros, valores como *string*.
+- **Integração (Testcontainers com PostgreSQL):** o **conjunto de dados de referência** com todos os resultados esperados, combinações de filtros, comparação automática com as consultas SQL de sanidade e plano de execução usando os índices.
 
 ## Pontos de atenção ao revisar código gerado por IA
 
 - Faturamento somando vendas `CANCELADA`/`RASCUNHO`, ou contas canceladas entrando nos totais; filtro por status feito em memória sobre listas completas.
 - Uso de campos de data diferentes dos definidos (ex.: `data_pagamento` ou `criado_em`) ou de `<=` no lugar de `<` na comparação com a data de referência; `now()` do servidor em vez de `dataReferencia`/fuso da empresa.
 - Contas a pagar misturadas às a receber, ou filtradas por cliente.
-- Taxa de inadimplência com base diferente da definida, divisão por zero ou arredondamento com `double`.
+- Taxa de inadimplência com base diferente da definida, divisão por zero ou arredondamento com `float`.
 - A feature `dashboard` lendo tabelas de outras features com SQL próprio (RNF-BE-05), em vez das portas de consulta; *cache* que serve números defasados.
 - Consultas N+1 para o ranking; ausência de índices; intervalo sem limite.
 - Exposição de documento, e-mail ou telefone dos clientes no ranking.

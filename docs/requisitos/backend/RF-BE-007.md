@@ -30,7 +30,7 @@ Como **operador comercial**, quero **lançar uma venda com um ou mais itens (pro
 
 ## Dependências introduzidas
 
-Nenhuma biblioteca nova (RNF-015). Os cálculos usam `BigDecimal` (nunca `double`/`float`, RNF-033).
+Nenhuma biblioteca nova (RNF-015). Os cálculos usam `decimal.Decimal` da biblioteca padrão (nunca `float`, RNF-033).
 
 ## Premissas assumidas
 
@@ -49,7 +49,7 @@ Pontos que a especificação original deixa em aberto, resolvidos aqui para que 
 | RN-01 | Toda venda e todo item de venda pertencem à empresa ativa (`empresa_id`, RNF-096), resolvida no servidor. |
 | RN-02 | `clienteId` é obrigatório e DEVE ser um cliente **ativo** da empresa (`422` `CUSTOMER_INVALID`). Cada `itemCatalogoId` DEVE ser um item **ativo** da empresa (`422` `ITEM_INVALID`, com o índice da linha em `errors[]`). A mesma validação é refeita na **confirmação**. |
 | RN-03 | Uma venda tem de 0 a 100 itens (linhas). `quantidade` é obrigatória, **maior que zero**, com até 3 casas decimais e no máximo `999999.999` (serviços aceitam horas fracionadas). `precoUnitario` é opcional na entrada (padrão: preço atual do item no catálogo), **maior ou igual a zero**, até 2 casas e no máximo `9999999999.99`. A mesma linha de catálogo PODE aparecer mais de uma vez. |
-| RN-04 | **Cálculo (somente no servidor):** `totalItem = quantidade × precoUnitario`, arredondado a 2 casas com `RoundingMode.HALF_UP`; `total da venda = Σ totalItem`. O cliente NUNCA envia totais. Exemplo: `2.500 × 89.90 = 224.75`; `1.500 × 0.05 = 0.075 → 0.08`. Se um `totalItem` ou o `total` exceder `9999999999.99`, retorna `422` `SALE_TOTAL_LIMIT_EXCEEDED`. |
+| RN-04 | **Cálculo (somente no servidor):** `totalItem = quantidade × precoUnitario`, arredondado a 2 casas com `quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)`; `total da venda = Σ totalItem`. O cliente NUNCA envia totais. Exemplo: `2.500 × 89.90 = 224.75`; `1.500 × 0.05 = 0.075 → 0.08`. Se um `totalItem` ou o `total` exceder `9999999999.99`, retorna `422` `SALE_TOTAL_LIMIT_EXCEEDED`. |
 | RN-05 | **Snapshot:** ao incluir o item, a venda guarda `codigo`, `nome`, `tipo`, `unidade` e `precoUnitario` do momento. Alterações ou inativação posteriores do catálogo NÃO alteram vendas existentes. |
 | RN-06 | **Status e transições:** `RASCUNHO → CONFIRMADA` (confirmação) e `CONFIRMADA → CANCELADA` (cancelamento). Qualquer outra transição, e qualquer edição, exclusão ou confirmação fora do status permitido, retorna `422` `SALE_INVALID_STATUS`. `CANCELADA` é estado final. |
 | RN-07 | **Confirmação** exige: ao menos **1 item** (`422` `SALE_WITHOUT_ITEMS`), `total` **maior que zero** (`422` `SALE_TOTAL_ZERO`, pois a conta a receber exige valor positivo) e cliente e itens ainda ativos (RN-02). Em **uma única transação** (RNF-BE-04): atribui o `numero` (RN-09), grava `confirmadaEm` e `confirmadaPor`, registra a auditoria e chama `ContasReceberDaVenda` (RN-08). Se qualquer etapa falhar, nada é gravado. |
@@ -301,12 +301,12 @@ RNF-096, RNF-097, RNF-033, RNF-025, RNF-054, RNF-BE-04, RNF-BE-05, RNF-BE-15, RN
 Implementados na fase de testes (RNF-016). Até lá, os critérios de aceite são verificados manualmente na Swagger UI.
 
 - **Unitários:** cálculo (RN-04, inclusive arredondamento e limites), máquina de estados (RN-06), regras de confirmação e cancelamento, divisão em parcelas e datas de vencimento (incluindo fim de mês e resíduo), com `ContasReceberDaVenda`, `VerificadorVinculo*` e relógio **simulados**.
-- **Web (`MockMvc`):** matriz de perfis, formato dos erros, serialização de valores como *string*.
-- **Integração (Testcontainers):** `CHECK`s, unicidade e atomicidade de `numero` sob concorrência, `ON DELETE CASCADE` só em rascunho, atomicidade confirmação + auditoria, bloqueio de exclusão de cliente e item com venda.
+- **Web (`TestClient` do FastAPI):** matriz de perfis, formato dos erros, serialização de valores como *string*.
+- **Integração (Testcontainers com PostgreSQL):** `CHECK`s, unicidade e atomicidade de `numero` sob concorrência, `ON DELETE CASCADE` só em rascunho, atomicidade confirmação + auditoria, bloqueio de exclusão de cliente e item com venda.
 
 ## Pontos de atenção ao revisar código gerado por IA
 
-- Total calculado no frontend e aceito do cliente; `double`/`float` ou `BigDecimal` serializado como número JSON; arredondamento no final em vez de por item; `setScale` sem `RoundingMode` explícito.
+- Total calculado no frontend e aceito do cliente; `float` ou `Decimal` serializado como número JSON; arredondamento no final em vez de por item; `quantize` sem `rounding=ROUND_HALF_UP` explícito (o padrão do módulo `decimal` é `ROUND_HALF_EVEN`).
 - Preço do item lido do catálogo a cada consulta (a venda muda quando o catálogo muda) em vez de *snapshot*.
 - Cancelamento implementado como `DELETE`/exclusão lógica sem auditoria, ou que apaga itens; auditoria gravada fora da transação.
 - `numero` calculado com `MAX(numero)+1` (duplica sob concorrência) em vez de incremento atômico.

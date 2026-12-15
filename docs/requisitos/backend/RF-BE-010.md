@@ -52,7 +52,7 @@ Nenhuma biblioteca nova (RNF-015). A tabela `movimento_caixa` já existe ([RF-BE
 | RN-09 | **Listagem:** filtros `de`/`ate` (inclusivos), `tipo`, `origem` e `q` (descrição, sem distinguir maiúsculas e acentos, RNF-BE-26), combinados (E), paginados (RNF-054). Cada item informa `estornado` (booleano) e, se for estorno, o `estornaMovimentoId`. Ordenação padrão: `dataMovimento` e `criadoEm` decrescentes. |
 | RN-10 | **Série:** `agrupamento` `DIA` ou `MES` (padrão `DIA`). Cada bucket traz entradas, saídas, `saldoDoPeriodo` e `saldoAcumulado` (saldo ao final do bucket). Buckets sem movimento aparecem zerados. Em `MES`, o primeiro e o último bucket são **recortados** ao intervalo pedido. Limites: `DIA` até 366 dias; `MES` até 60 meses; acima disso, `400` `VALIDATION_ERROR`. |
 | RN-11 | **Auditoria:** lançamento manual e estorno gravam `registro_auditoria` com usuário e instante UTC. O movimento guarda `criado_por` e `criado_em`. Nenhum dado pessoal em descrições ou logs (RNF-025). |
-| RN-12 | **Valores** sempre em *string* decimal (RNF-033); somas feitas no banco com `NUMERIC`/`BigDecimal`, nunca em `double`. Padrões do período: `de` = primeiro dia do mês corrente e `ate` = hoje. `de` maior que `ate` retorna `400` `VALIDATION_ERROR`. |
+| RN-12 | **Valores** sempre em *string* decimal (RNF-033); somas feitas no banco com `NUMERIC`/`Decimal`, nunca em `float`. Padrões do período: `de` = primeiro dia do mês corrente e `ate` = hoje. `de` maior que `ate` retorna `400` `VALIDATION_ERROR`. |
 
 ## Matriz de autorização
 
@@ -230,14 +230,14 @@ RNF-096, RNF-033, RNF-025, RNF-053, RNF-054, RNF-BE-04, RNF-BE-05, RNF-BE-15, RN
 Implementados na fase de testes (RNF-016). Até lá, os critérios de aceite são verificados manualmente na Swagger UI e, para o saldo, comparando com `SUM` no banco.
 
 - **Unitários:** cálculo do saldo e da consolidação (RN-02 e RN-03), recorte dos buckets por mês, regras de estorno (RN-05 a RN-07) com relógio **simulado**.
-- **Web (`MockMvc`):** matriz de perfis, `405` para métodos de escrita não previstos, formato dos erros, valores como *string*.
-- **Integração (Testcontainers):** somas no banco com `NUMERIC`, `UNIQUE (estorna_movimento_id)` sob concorrência, *trigger* de imutabilidade, fuso da empresa nas datas e desempenho com volume (RNF-053).
+- **Web (`TestClient` do FastAPI):** matriz de perfis, `405` para métodos de escrita não previstos, formato dos erros, valores como *string*.
+- **Integração (Testcontainers com PostgreSQL):** somas no banco com `NUMERIC`, `UNIQUE (estorna_movimento_id)` sob concorrência, *trigger* de imutabilidade, fuso da empresa nas datas e desempenho com volume (RNF-053).
 
 ## Pontos de atenção ao revisar código gerado por IA
 
 - Endpoints `PUT`/`DELETE` de movimento, "estornar" implementado como alteração ou exclusão do original, ou estorno que altera `dataMovimento` do passado.
 - Saldo guardado em coluna ou acumulado em memória (diverge), ou calculado só com o intervalo (ignorando o saldo inicial); `de`/`ate` exclusivos em vez de inclusivos; fuso do servidor em vez do da empresa.
-- Soma em `double`/`float`; valores de entrada e saída armazenados com sinal em vez de `valor > 0` + `tipo`.
+- Soma em `float`; valores de entrada e saída armazenados com sinal em vez de `valor > 0` + `tipo`.
 - Estorno de movimento de conta sem reabrir a conta (inconsistência entre caixa e contas), ou estorno da conta que não cria o movimento oposto.
 - Estorno duplicado por corrida (sem a restrição única) ou convertido em `500`.
 - Paginação ausente na listagem; série em `DIA` sem limite de período.

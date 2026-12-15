@@ -2,7 +2,7 @@
 
 > **Branch:** `feat/rf-fe-008-contas-receber`  
 > **Funcionalidade:** F08 — Contas a Receber (F07 na especificação original)  
-> **Dependências:** [RF-FE-002](./RF-FE-002.md) (layout e guardas), [RF-FE-003](./RF-FE-003.md) (`ClienteSelect`, componentes de listagem), [RF-FE-005](./RF-FE-005.md) (campo de moeda), [RF-FE-006](./RF-FE-006.md) (menu), [RF-FE-007](./RF-FE-007.md) (`money.js`, venda de origem) e [RF-BE-008](../backend/RF-BE-008.md) (contrato de `/api/v1/contas-receber`).  
+> **Dependências:** [RF-FE-002](./RF-FE-002.md) (layout e guardas), [RF-FE-003](./RF-FE-003.md) (`ClienteSelect`, componentes de listagem), [RF-FE-005](./RF-FE-005.md) (campo de moeda), [RF-FE-006](./RF-FE-006.md) (menu), [RF-FE-007](./RF-FE-007.md) (cálculo em `moeda.js`, venda de origem) e [RF-BE-008](../backend/RF-BE-008.md) (contrato de `/api/v1/contas-receber`).  
 > **Consumido por:** [RF-FE-010](./RF-FE-010.md) (movimentos originados de contas) e [RF-FE-011](./RF-FE-011.md) (links do dashboard).
 
 ## História de usuário
@@ -24,7 +24,7 @@ Como **operador financeiro**, quero **ver o que tenho a receber, destacar o que 
 
 ## Dependências introduzidas
 
-Nenhuma biblioteca nova (RNF-015). Reutiliza `ListToolbar`, `Paginacao`, `StatusBadge`, `ConfirmModal`, `ErrorAlert`, `useUrlFilters`, `ClienteSelect`, o campo de moeda e as funções de `shared/lib` (`money.js` e formatação de datas, estendida com *dias em atraso*), sem copiá-los.
+Nenhuma biblioteca nova (RNF-015). Reutiliza `ListToolbar`, `Paginacao`, `StatusBadge`, `ConfirmModal`, `ErrorAlert`, `useUrlFilters`, `ClienteSelect`, o campo de moeda e as funções de `shared/lib` (`moeda.js` e formatação de datas, estendida com *dias em atraso*), sem copiá-los.
 
 ## Telas e rotas
 
