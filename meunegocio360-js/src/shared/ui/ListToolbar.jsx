@@ -19,9 +19,13 @@ const OPCOES_SITUACAO = [
  * @param {string} props.id  prefixo dos ids dos campos
  * @param {string} props.rotuloBusca  ex.: "Buscar por nome ou documento"
  * @param {string} props.q
- * @param {string} props.situacao
+ * @param {string} [props.situacao]
  * @param {(q: string) => void} props.aoBuscar
- * @param {(situacao: string) => void} props.aoMudarSituacao
+ * @param {(situacao: string) => void} [props.aoMudarSituacao]  sem ele, o
+ *   filtro Situação não aparece (ex.: vendas filtram por status, RF-FE-007)
+ * @param {boolean} [props.alinharPeloTopo]  alinha as colunas pelo topo, para
+ *   filtros com conteúdo abaixo do campo (ex.: o seletor de cliente da lista
+ *   de vendas, com a linha de status e "Limpar"); o padrão alinha pela base
  * @param {import('react').ReactNode} [props.children]  filtros extras da
  *   listagem (ex.: Tipo e Categoria do catálogo, RF-FE-005), cada um em uma
  *   coluna da grade (`col-sm-6 col-lg-…`)
@@ -33,6 +37,7 @@ export function ListToolbar({
   situacao,
   aoBuscar,
   aoMudarSituacao,
+  alinharPeloTopo = false,
   children,
 }) {
   const comExtras = Boolean(children)
@@ -68,7 +73,7 @@ export function ListToolbar({
     <Form
       role="search"
       onSubmit={aoEnviar}
-      className="row g-3 align-items-end mb-3"
+      className={`row g-3 mb-3 ${alinharPeloTopo ? 'align-items-start' : 'align-items-end'}`}
     >
       <Form.Group
         className={comExtras ? 'col-12 col-lg' : 'col-md-8'}
@@ -84,22 +89,24 @@ export function ListToolbar({
         />
       </Form.Group>
       {children}
-      <Form.Group
-        className={comExtras ? 'col-sm-6 col-lg-2' : 'col-md-4'}
-        controlId={`${id}-situacao`}
-      >
-        <Form.Label>Situação</Form.Label>
-        <Form.Select
-          value={situacao}
-          onChange={(evento) => aoMudarSituacao(evento.target.value)}
+      {aoMudarSituacao && (
+        <Form.Group
+          className={comExtras ? 'col-sm-6 col-lg-2' : 'col-md-4'}
+          controlId={`${id}-situacao`}
         >
-          {OPCOES_SITUACAO.map((opcao) => (
-            <option key={opcao.valor} value={opcao.valor}>
-              {opcao.rotulo}
-            </option>
-          ))}
-        </Form.Select>
-      </Form.Group>
+          <Form.Label>Situação</Form.Label>
+          <Form.Select
+            value={situacao}
+            onChange={(evento) => aoMudarSituacao(evento.target.value)}
+          >
+            {OPCOES_SITUACAO.map((opcao) => (
+              <option key={opcao.valor} value={opcao.valor}>
+                {opcao.rotulo}
+              </option>
+            ))}
+          </Form.Select>
+        </Form.Group>
+      )}
     </Form>
   )
 }

@@ -10,6 +10,7 @@ export const PERFIS_CLIENTES = Object.freeze([
 
 // Seletor reutilizável pelas telas que referenciam clientes (vendas, OS...).
 export { ClienteSelect } from './components/ClienteSelect.jsx'
+export { useClienteResumo } from './hooks/useClienteResumo.js'
 
 // Páginas carregadas sob demanda (RNF-FE-05).
 export const ListaClientesPage = lazy(

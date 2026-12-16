@@ -1,10 +1,6 @@
 import { z } from 'zod'
-import {
-  DIGITOS_INTEIROS_MAXIMOS,
-  moedaBemFormada,
-  moedaNegativa,
-  paraDecimal,
-} from '../../shared/lib/moeda.js'
+import { campoMoeda } from '../../shared/lib/esquemaMoeda.js'
+import { paraDecimal } from '../../shared/lib/moeda.js'
 import { TIPO_ITEM } from './tipos.js'
 
 // Espelham as regras do ItemRequest e do CategoriaRequest do backend
@@ -27,9 +23,6 @@ export const MENSAGENS_ITEM = Object.freeze({
   categoria: 'Selecione uma categoria ativa.',
 })
 
-const digitosInteiros = (texto) =>
-  texto.split(',')[0].replace(/\D/g, '').replace(/^0+/, '').length
-
 export const esquemaItem = z
   .object({
     tipo: z.enum(Object.values(TIPO_ITEM), MENSAGENS_ITEM.tipo),
@@ -48,16 +41,12 @@ export const esquemaItem = z
       .toUpperCase()
       .min(1, MENSAGENS_ITEM.unidade)
       .regex(/^[A-Z0-9]{1,6}$/, MENSAGENS_ITEM.unidadeFormato),
-    preco: z
-      .string()
-      .trim()
-      .min(1, MENSAGENS_ITEM.preco)
-      .refine((valor) => !moedaNegativa(valor), MENSAGENS_ITEM.precoNegativo)
-      .refine(moedaBemFormada, MENSAGENS_ITEM.precoInvalido)
-      .refine(
-        (valor) => digitosInteiros(valor) <= DIGITOS_INTEIROS_MAXIMOS,
-        MENSAGENS_ITEM.precoMaximo,
-      ),
+    preco: campoMoeda({
+      obrigatorio: MENSAGENS_ITEM.preco,
+      negativo: MENSAGENS_ITEM.precoNegativo,
+      invalido: MENSAGENS_ITEM.precoInvalido,
+      maximo: MENSAGENS_ITEM.precoMaximo,
+    }),
   })
   .transform((dados) => ({
     tipo: dados.tipo,

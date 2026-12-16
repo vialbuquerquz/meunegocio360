@@ -15,8 +15,11 @@ import { ApiError } from './http.js'
  * @param {(registro: object) => void} opcoes.aoSalvar
  * @param {() => Promise<object|null>} [opcoes.recarregar]  para VERSION_CONFLICT
  * @param {(registro: object) => object} opcoes.valoresDoFormulario  registro → valores
- * @param {Record<string, (valores: object) => string>} opcoes.mensagensDoServidor
+ * @param {Record<string, (valores: object) => string>} [opcoes.mensagensDoServidor]
  *   mensagem de cada campo para os `errors[]` de 400 VALIDATION_ERROR
+ * @param {(field: string, valores: object) => ({campo: string, mensagem: string}|null)} [opcoes.erroDoServidor]
+ *   alternativa a `mensagensDoServidor` quando o nome do campo na API difere do
+ *   formulário (ex.: "itens[2].quantidade" → "itens.2.quantidade", RF-FE-007)
  * @param {(code: string|null, erro: unknown) => (boolean|{tipo: string})} [opcoes.tratarErroDeNegocio]
  *   trata códigos do recurso; devolve true se marcou o erro em um campo, ou
  *   `{ tipo }` para exibir uma falha própria
@@ -28,7 +31,8 @@ export function useEnvioDeFormulario({
   aoSalvar,
   recarregar,
   valoresDoFormulario,
-  mensagensDoServidor,
+  mensagensDoServidor = {},
+  erroDoServidor,
   tratarErroDeNegocio,
   aoRecarregar,
 }) {
@@ -52,17 +56,20 @@ export function useEnvioDeFormulario({
     }
     if (code === 'VALIDATION_ERROR') {
       const valores = form.getValues()
-      const errosDeCampo = erro.errors.filter(
-        (e) => e.field in mensagensDoServidor,
-      )
-      errosDeCampo.forEach(({ field }) =>
-        form.setError(field, {
-          type: 'server',
-          message: mensagensDoServidor[field](valores),
-        }),
+      const traduzir =
+        erroDoServidor ??
+        ((field) =>
+          field in mensagensDoServidor
+            ? { campo: field, mensagem: mensagensDoServidor[field](valores) }
+            : null)
+      const errosDeCampo = erro.errors
+        .map(({ field }) => traduzir(field, valores))
+        .filter(Boolean)
+      errosDeCampo.forEach(({ campo, mensagem }) =>
+        form.setError(campo, { type: 'server', message: mensagem }),
       )
       if (errosDeCampo.length > 0) {
-        form.setFocus(errosDeCampo[0].field)
+        form.setFocus(errosDeCampo[0].campo)
         return
       }
       return setFalha({ tipo: 'invalido' })
@@ -107,5 +114,15 @@ export function useEnvioDeFormulario({
     }
   }
 
-  return { enviar, enviando, falha, recarregarDados, recarregando }
+  return {
+    enviar,
+    enviando,
+    falha,
+    recarregarDados,
+    recarregando,
+    // Outras ações do mesmo formulário (ex.: confirmar a venda) reutilizam o
+    // tratamento de erros e o alerta de falha.
+    tratarErro,
+    limparFalha: () => setFalha(null),
+  }
 }

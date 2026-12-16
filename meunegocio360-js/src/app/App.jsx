@@ -39,6 +39,12 @@ import {
   PERFIS_FORNECEDORES,
 } from '../features/fornecedores/index.js'
 import { HomePage } from '../features/home/index.js'
+import {
+  ListaVendasPage,
+  NovaVendaPage,
+  PERFIS_VENDAS,
+  VendaPage,
+} from '../features/vendas/index.js'
 import { ApiError } from '../shared/lib/http.js'
 import { ACCESS_PROFILES } from '../shared/lib/accessProfiles.js'
 import TelaCarregando from '../shared/ui/TelaCarregando.jsx'
@@ -110,6 +116,18 @@ export default function App() {
                   {/* Rotas de negócio: exigem empresa ativa (RequireEmpresa). */}
                   <Route element={<RequireEmpresa />}>
                     <Route path="/" element={<HomePage />} />
+                    {/* Vendas (RF-FE-007): ADMIN e OPERADOR_COMERCIAL. */}
+                    <Route
+                      element={
+                        <RequireRole perfis={PERFIS_VENDAS}>
+                          <Outlet />
+                        </RequireRole>
+                      }
+                    >
+                      <Route path="/vendas" element={<ListaVendasPage />} />
+                      <Route path="/vendas/nova" element={<NovaVendaPage />} />
+                      <Route path="/vendas/:id" element={<VendaPage />} />
+                    </Route>
                     {/* Clientes (RF-FE-003): ADMIN e OPERADOR_COMERCIAL. */}
                     <Route
                       element={

@@ -1,7 +1,7 @@
 import { Controller } from 'react-hook-form'
 import Button from 'react-bootstrap/Button'
 import Form from 'react-bootstrap/Form'
-import { mascararMoeda, normalizarMoeda } from '../../../shared/lib/moeda.js'
+import { CampoMoeda } from '../../../shared/ui/CampoMoeda.jsx'
 import {
   BotoesDoFormulario,
   Campo,
@@ -261,23 +261,7 @@ export function FormularioItem({
               <Controller
                 name="preco"
                 control={control}
-                render={({ field }) => (
-                  <Form.Control
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    placeholder="0,00"
-                    {...aria}
-                    {...field}
-                    onChange={(evento) =>
-                      field.onChange(mascararMoeda(evento.target.value))
-                    }
-                    onBlur={() => {
-                      field.onChange(normalizarMoeda(field.value))
-                      field.onBlur()
-                    }}
-                  />
-                )}
+                render={({ field }) => <CampoMoeda {...aria} {...field} />}
               />
             )}
           </Campo>

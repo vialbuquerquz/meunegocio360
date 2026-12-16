@@ -1,6 +1,7 @@
 import { PERFIS_CATALOGO } from '../features/catalogo/index.js'
 import { PERFIS_CLIENTES } from '../features/clientes/index.js'
 import { PERFIS_FORNECEDORES } from '../features/fornecedores/index.js'
+import { PERFIS_VENDAS } from '../features/vendas/index.js'
 import {
   ACCESS_PROFILES,
   TODOS_OS_PERFIS,
@@ -11,6 +12,8 @@ import {
 // módulo acrescenta o seu item quando for entregue (Fornecedores, Catálogo...).
 export const navigationItems = Object.freeze([
   { rotulo: 'Início', para: '/', perfis: TODOS_OS_PERFIS },
+  // Vendas logo após Início, como na tabela de grupos do RF-FE-006 (RF-FE-007).
+  { rotulo: 'Vendas', para: '/vendas', perfis: PERFIS_VENDAS },
   { rotulo: 'Clientes', para: '/clientes', perfis: PERFIS_CLIENTES },
   {
     rotulo: 'Fornecedores',
