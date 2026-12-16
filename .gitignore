@@ -20,3 +20,7 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Estado local do Spec Kit (cache e execuções do workflow)
+.specify/workflows/.cache/
+.specify/workflows/runs/

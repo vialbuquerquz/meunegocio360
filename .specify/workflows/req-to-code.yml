@@ -1,0 +1,231 @@
+# Workflow Spec Kit: requisito (RF-BE-NNN / RF-FE-NNN) -> implementação com commits
+# Uso (o /rf-sdd já chama assim):
+#   specify workflow run .specify/workflows/req-to-code.yml \
+#     -i doc=docs/requisitos/backend/RF-BE-008.md -i requisito=RF-BE-008 --json
+#
+# Gestão de contexto: cada passo é um processo novo do agente (contexto limpo).
+# O que passa de um passo para outro são ARQUIVOS (requisito, spec.md, plan.md,
+# tasks.md, analyze-report.md). O implement roda em loop, UMA FASE POR VEZ,
+# para nenhuma sessão precisar segurar o projeto inteiro.
+
+schema_version: "1.0"
+workflow:
+  id: "req-to-code"
+  name: "RF -> Spec Kit -> commits"
+  version: "1.1.0"
+  author: "MeuNegocio360"
+  description: "Requisito RF-XX-NNN -> spec sem pendências -> plano -> análise consistente -> implementação por fase com commits (sem push)"
+
+requires:
+  integrations:
+    any: ["claude", "copilot", "gemini"]
+
+inputs:
+  doc:
+    type: string
+    required: true
+    prompt: "Caminho do requisito (ex.: docs/requisitos/backend/RF-BE-008.md)"
+  requisito:
+    type: string
+    required: true
+    prompt: "ID do requisito (ex.: RF-BE-008)"
+  integration:
+    type: string
+    default: "claude"
+  stack:
+    type: string
+    default: "Siga a constitution e a stack do README (seção 3)"
+  model_implement:
+    type: string
+    default: "sonnet"
+    prompt: "Modelo para o implement (sonnet, opus, haiku ou ID completo)"
+  feature:
+    type: string
+    default: ""
+    prompt: "Pasta de uma feature já especificada (ex.: specs/001-x) para pular o specify; vazio = criar"
+
+steps:
+  # 1) Spec a partir do documento (pulado quando inputs.feature aponta para
+  #    uma feature já especificada, para retomar sem refazer o spec)
+  - id: tem-feature
+    type: if
+    condition: "{{ inputs.feature == '' }}"
+    then:
+      - id: specify
+        command: speckit.specify
+        integration: "{{ inputs.integration }}"
+        timeout: 1800   # o padrão do passo command é 600s
+        # O Spec Kit lê o texto do comando em input.args (um "args:" solto é ignorado)
+        input:
+          args: >-
+            Use o requisito {{ inputs.doc }} ({{ inputs.requisito }}) como fonte
+            única, lido por inteiro, junto com docs/requisitos/GERAIS.md e o RNF-BE.md
+            ou RNF-FE.md da camada, nos itens que o requisito destaca. Não invente
+            escopo fora dele e respeite a seção "Fora do escopo". Onde o requisito for
+            omisso ou conflitar com outro documento ou com o código, marque com
+            [NEEDS CLARIFICATION: ...]. Não crie nem troque de branch.
+
+  # 2) Clarify em loop COM A PESSOA até zerar [NEEDS CLARIFICATION]
+  #    Cada volta: o agente aplica as respostas já dadas em QUESTIONS.md,
+  #    resolve o que conseguir pelo doc/código e escreve as perguntas que
+  #    sobraram. Se sobrou alguma, o workflow pausa no portão; quem rodou o
+  #    /rf-sdd responde no chat, o Claude grava as respostas no arquivo e
+  #    retoma. Repete até não sobrar pendência.
+  - id: loop-clarify
+    type: do-while
+    condition: "{{ steps.check-clarify.output.exit_code != 0 }}"
+    max_iterations: 5
+    steps:
+      - id: clarify
+        command: speckit.clarify
+        integration: "{{ inputs.integration }}"
+        timeout: 1800
+        input:
+          args: >-
+            Modo não interativo. 1) Se existir QUESTIONS.md na pasta da feature,
+            aplique no spec.md cada resposta escrita sob "Resposta:" e remova o
+            marcador correspondente. 2) Resolva o que der consultando
+            {{ inputs.doc }} e o código existente. 3) Para o que realmente
+            depender de decisão humana, mantenha [NEEDS CLARIFICATION: ...] no
+            spec.md e reescreva QUESTIONS.md só com as perguntas em aberto, no
+            máximo 5, cada uma com contexto curto, opções sugeridas e uma linha
+            "Resposta:" vazia. Se não sobrou nenhuma, apague QUESTIONS.md.
+      - id: check-clarify
+        type: shell
+        # exit 1 é sinal (há pendência), não erro: sem isto o shell step falha o workflow
+        continue_on_error: true
+        run: |
+          F=$(ls -td specs/*/ 2>/dev/null | head -1)
+          if [ -z "$F" ] || [ ! -f "$F/spec.md" ]; then
+            echo "ERRO: spec.md não foi gerado (nenhuma pasta em specs/ com spec.md)"; exit 1
+          fi
+          # ignora a linha **Input**, que repete a instrução do specify com o texto do marcador
+          if grep -v '^\*\*Input\*\*' "$F/spec.md" | grep -q "\[NEEDS CLARIFICATION"; then
+            echo "Perguntas em aberto em $F/QUESTIONS.md"; exit 1
+          fi
+          # respostas já estão em ## Clarifications do spec.md
+          rm -f "$F/QUESTIONS.md"
+          echo "Spec sem pendências"; exit 0
+      - id: tem-perguntas
+        type: if
+        condition: "{{ steps.check-clarify.output.exit_code != 0 }}"
+        then:
+          - id: responder-perguntas
+            type: gate
+            message: "Responda as perguntas de QUESTIONS.md (o Claude grava as respostas) e aprove para continuar."
+            options: [approve, reject]
+            on_reject: abort
+
+  # 3) Portão humano: revisão final do spec
+  - id: review-spec
+    type: gate
+    message: "Spec sem pendências. Revise spec.md antes do plano."
+    options: [approve, reject]
+    on_reject: abort
+
+  # 4) Plano e tasks
+  - id: plan
+    command: speckit.plan
+    integration: "{{ inputs.integration }}"
+    timeout: 1800
+    input:
+      args: "{{ inputs.stack }}"
+
+  - id: tasks
+    command: speckit.tasks
+    integration: "{{ inputs.integration }}"
+    timeout: 1800
+    input:
+      args: >-
+        Não gere tarefas de testes automatizados nem de verificação manual
+        (constitution, princípio VI; RNF-016): os critérios de aceite são
+        verificados manualmente depois, fora de tasks.md.
+
+  # 5) Analyze em loop até zerar CRITICAL/HIGH
+  - id: loop-analyze
+    type: do-while
+    condition: "{{ steps.check-analyze.output.exit_code != 0 }}"
+    max_iterations: 3
+    steps:
+      - id: analyze-fix
+        type: prompt
+        integration: "{{ inputs.integration }}"
+        timeout: 1800   # o padrão do passo prompt é 300s
+        prompt: >-
+          Execute /speckit.analyze na feature atual. Salve o relatório completo em
+          analyze-report.md na pasta da feature. Depois corrija em spec.md, plan.md
+          e tasks.md todos os achados de severidade CRITICAL e HIGH. Na última linha
+          do relatório escreva exatamente "PENDENCIAS: N", onde N é a quantidade de
+          achados CRITICAL/HIGH que continuam abertos após as correções.
+      - id: check-analyze
+        type: shell
+        # exit 1 é sinal (há pendência), não erro: sem isto o shell step falha o workflow
+        continue_on_error: true
+        run: |
+          F=$(ls -td specs/*/ 2>/dev/null | head -1)
+          if [ -z "$F" ] || [ ! -f "$F/analyze-report.md" ]; then
+            echo "ERRO: analyze-report.md não foi gerado"; exit 1
+          fi
+          if grep -q "^PENDENCIAS: 0$" "$F/analyze-report.md"; then
+            echo "Artefatos consistentes"; exit 0
+          fi
+          tail -n 1 "$F/analyze-report.md"; exit 1
+
+  # 6) Commit dos artefatos de especificação
+  - id: commit-specs
+    type: shell
+    run: |
+      F=$(ls -td specs/*/ 2>/dev/null | head -1)
+      [ -n "$F" ] || { echo "ERRO: nenhuma pasta de feature em specs/"; exit 1; }
+      for a in spec.md plan.md tasks.md; do
+        [ -f "$F/$a" ] || { echo "ERRO: $F$a não existe"; exit 1; }
+      done
+      git add "$F"
+      git commit -m "docs(specs): add spec, plan and tasks [{{ inputs.requisito }}]" || echo "nada a commitar"
+
+  # 7) Implement em loop, uma fase de tasks.md por iteração (contexto limpo a cada fase)
+  - id: loop-implement
+    type: do-while
+    condition: "{{ steps.check-tasks.output.exit_code != 0 }}"
+    max_iterations: 15
+    steps:
+      # Roda via shell para poder escolher o modelo (o passo "command" não
+      # documenta campo de modelo). O resto do workflow usa o modelo padrão
+      # da execução (ANTHROPIC_MODEL=opus, definido no /rf-sdd).
+      - id: implement-fase
+        type: shell
+        timeout: 3600   # o padrão do shell é 300s; uma fase pode demorar mais
+        run: |
+          claude -p --model "{{ inputs.model_implement }}" \
+            "/speckit.implement Implemente SOMENTE a próxima fase de tasks.md que ainda tenha tarefas '- [ ]'. Marque como [X] apenas o que estiver realmente implementado e verificado (no backend, uv run ruff format --check e uv run ruff check em meunegocio360-core; no frontend, npm run lint e npm run build em meunegocio360-js). Não escreva testes automatizados (RNF-016) nem adicione dependências fora de 'Dependências introduzidas' de {{ inputs.doc }}. Ao terminar a fase, faça UM commit em Conventional Commits, em inglês e no imperativo, com o assunto terminando em [{{ inputs.requisito }}] (README, seção 6.3). Nunca faça git push. Pare depois do commit."
+      - id: check-tasks
+        type: shell
+        # exit 1 é sinal (há pendência), não erro: sem isto o shell step falha o workflow
+        continue_on_error: true
+        run: |
+          F=$(ls -td specs/*/ 2>/dev/null | head -1)
+          if [ -z "$F" ] || [ ! -f "$F/tasks.md" ]; then
+            echo "ERRO: tasks.md não encontrado"; exit 1
+          fi
+          RESTANTES=$(grep -c "^- \[ \]" "$F/tasks.md" || true)
+          echo "Tarefas restantes: $RESTANTES"
+          [ "$RESTANTES" -eq 0 ]
+
+  # 8) Verificações de qualidade (README 6.2). Sem testes automatizados até a
+  #    fase de testes (RNF-016); a camada sai do caminho do requisito.
+  - id: run-checks
+    type: shell
+    run: |
+      set -e
+      case "{{ inputs.doc }}" in
+        */backend/*)
+          cd meunegocio360-core
+          uv run ruff format --check
+          uv run ruff check ;;
+        */frontend/*)
+          cd meunegocio360-js
+          npm run lint
+          npm run build ;;
+        *) echo "ERRO: camada não reconhecida em {{ inputs.doc }}"; exit 1 ;;
+      esac
+    timeout: 1800

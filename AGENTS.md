@@ -9,6 +9,7 @@ Instruções para assistentes de IA (Copilot, Gemini Code Assist, Continue, Clau
 | Arquitetura, stack, estrutura de pastas, comandos, variáveis de ambiente, fluxo de contribuição, convenções de branch/commit/PR e implantação | [`README.md`](./README.md) |
 | O que implementar e como (RF, regras de negócio, contratos, critérios de aceite, pontos de atenção) | um arquivo por requisito em [`docs/requisitos/backend/`](./docs/requisitos/backend) (`RF-BE-NNN.md`) e [`docs/requisitos/frontend/`](./docs/requisitos/frontend) (`RF-FE-NNN.md`) |
 | Regras válidas para todo o projeto (segurança, qualidade, microsserviços, API, acessibilidade, implantação), índice dos RF e template de novos requisitos | [`docs/requisitos/GERAIS.md`](./docs/requisitos/GERAIS.md) e, por camada, [`RNF-BE.md`](./docs/requisitos/backend/RNF-BE.md) e [`RNF-FE.md`](./docs/requisitos/frontend/RNF-FE.md) |
+| Princípios do Spec Kit (spec, plano e tasks gerados por `/rf-sdd`) | [`constitution.md`](./constitution.md) |
 
 ## Regras de comportamento para a IA
 

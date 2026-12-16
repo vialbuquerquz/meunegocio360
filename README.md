@@ -82,7 +82,11 @@ meunegocio360/
 ├── compose.yaml                  # ambiente local (PostgreSQL e backend do Núcleo)
 ├── .env.example                  # variáveis de ambiente do backend e do compose
 ├── .gitignore                    # ignora .env e arquivos locais
+├── .claude/                      # comando /rf-sdd, skills do Spec Kit, permissões e hook do Ruff
+├── .specify/                     # Spec Kit: scripts, templates e o workflow req-to-code
+├── specs/                        # spec, plano e tasks de cada requisito (gerados pelo /rf-sdd)
 ├── AGENTS.md                     # instruções de contexto para assistentes de IA
+├── constitution.md               # princípios do Spec Kit (apontam para os requisitos)
 └── README.md                     # este arquivo
 ```
 
@@ -215,6 +219,8 @@ git switch -c feat/rf-be-001-login
 | **4. Revisão** | Revise linha a linha o que a IA gerou (você responde pelo código), usando a lista de "pontos de atenção" do requisito. Antes de abrir o PR, execute localmente as verificações de qualidade (`uv run ruff format --check && uv run ruff check`; `npm run lint && npm run build`). Abra o PR do seu fork para a `main` do repositório principal e atenda aos comentários da revisão. |
 | **5. Deploy** | Publique a branch do seu fork nas suas próprias contas do Netlify e do Render para validar o requisito em um ambiente real (ver [Implantação](#7-implantação)). O deploy do ambiente oficial é feito somente a partir da `main` do repositório principal, após o merge. |
 
+O comando `/rf-sdd` do Claude Code automatiza as etapas 1 e 2 com o Spec Kit (ver [6.4](#64-desenvolvimento-com-o-spec-kit-rf-sdd)).
+
 > **Observação sobre a etapa de testes:** a fase de testes automatizados será realizada posteriormente, no módulo de Testes do curso. Até lá, cada critério de aceite do requisito é verificado manualmente (Swagger UI e navegador) e o resultado é registrado na descrição do PR. As seções "Testes previstos" dos requisitos descrevem o que será automatizado nessa fase.
 
 ### 6.3 Convenções
@@ -235,6 +241,37 @@ git switch -c feat/rf-be-001-login
 - [ ] Este README, a documentação e, se aplicável, um ADR foram atualizados.
 - [ ] O código gerado por IA foi revisado linha a linha e o registro de uso de IA está no PR.
 - [ ] O requisito foi validado no ambiente publicado a partir do fork.
+
+### 6.4 Desenvolvimento com o Spec Kit (`/rf-sdd`)
+
+O comando `/rf-sdd` do Claude Code leva um requisito até os commits: lê o `RF-XX-NNN.md`, cria a branch do campo **Branch**, gera a spec, o plano e as tasks com o [Spec Kit](https://github.com/github/spec-kit) e implementa uma fase por vez. O push e o PR continuam manuais.
+
+A configuração já vem no repositório (`.claude/`, `.specify/` e [`constitution.md`](./constitution.md)); não é preciso rodar `specify init`. Cada pessoa só prepara a própria máquina.
+
+**Pré-requisitos (uma vez por máquina):**
+
+1. **Claude Code** instalado e com login feito.
+2. **Spec Kit CLI na versão do projeto (1.4.7)**, que exige o `uv`:
+
+   ```sh
+   uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.7
+   specify --version
+   ```
+
+3. **Ambiente do projeto** pronto ([Primeiros passos](#5-primeiros-passos)): `uv sync` em `meunegocio360-core` e `npm install` em `meunegocio360-js`, porque o workflow roda as verificações de qualidade da camada.
+
+**Uso:**
+
+1. Atualize a `main` e deixe o working tree limpo.
+2. Abra o Claude Code na raiz do repositório (`claude`) e aceite a confiança no projeto, para que as permissões e o hook de `.claude/settings.json` valham.
+3. Rode o comando com o ID do requisito: `/rf-sdd RF-BE-008`.
+
+O workflow [`.specify/workflows/req-to-code.yml`](./.specify/workflows/req-to-code.yml) roda specify, clarify, plan, tasks, analyze e implement. Ele faz um commit com a spec, o plano e as tasks (em `specs/NNN-.../`) e um commit por fase da implementação, citando o ID do requisito. Para em dois portões, conduzidos pelo Claude no chat:
+
+- **Perguntas em aberto:** o que o requisito não responde vira `QUESTIONS.md`; o Claude faz as perguntas, grava as respostas e retoma. Nada é presumido.
+- **Revisão da spec:** o Claude resume o `spec.md` e espera a sua aprovação antes do plano.
+
+No fim, o workflow roda `ruff format --check` e `ruff check` (backend) ou `npm run lint` e `npm run build` (frontend). Ele **não escreve testes automatizados** (RNF-016): os critérios de aceite continuam sendo verificados manualmente e registrados no PR. Se a execução parar no meio, rode `/rf-sdd` de novo com o mesmo ID para retomar.
 
 ## 7. Implantação
 
