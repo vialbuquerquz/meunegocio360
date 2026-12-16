@@ -86,6 +86,7 @@ meunegocio360/
 ├── .specify/                     # Spec Kit: scripts, templates e o workflow req-to-code
 ├── specs/                        # spec, plano e tasks de cada requisito (gerados pelo /rf-sdd)
 ├── AGENTS.md                     # instruções de contexto para assistentes de IA
+├── CLAUDE.md                     # complemento do AGENTS.md para o Claude Code (importa o AGENTS.md)
 ├── constitution.md               # princípios do Spec Kit (apontam para os requisitos)
 └── README.md                     # este arquivo
 ```
@@ -343,3 +344,5 @@ Em *Environment variables*, defina `VITE_API_BASE_URL=/api/v1`.
 | [`docs/requisitos/backend/`](./docs/requisitos/backend) | Um arquivo por requisito funcional do backend (`RF-BE-NNN.md`) e os não funcionais da camada ([`RNF-BE.md`](./docs/requisitos/backend/RNF-BE.md)). |
 | [`docs/requisitos/frontend/`](./docs/requisitos/frontend) | Um arquivo por requisito funcional do frontend (`RF-FE-NNN.md`) e os não funcionais da camada ([`RNF-FE.md`](./docs/requisitos/frontend/RNF-FE.md)). |
 | [`AGENTS.md`](./AGENTS.md) | Instruções para assistentes de IA que trabalham no repositório. |
+| [`CLAUDE.md`](./CLAUDE.md) | Complemento do `AGENTS.md` para o Claude Code: padrões do código e como verificar sem testes. |
+| [`constitution.md`](./constitution.md) | Princípios do Spec Kit para spec, plano e tasks (`/rf-sdd`). |

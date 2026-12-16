@@ -1,8 +1,9 @@
 <!--
 Sync Impact Report
-- Version change: (template) → 1.0.0 (MAJOR: primeira versão)
-- Princípios definidos: I a VII (abaixo).
-- Seções adicionadas: Restrições de stack; Fluxo de desenvolvimento; Governance.
+- Version change: 1.0.0 → 1.0.1 (PATCH: redação)
+- Princípios modificados: I, IV, V, VI e VII deixam de repetir as regras de comportamento do
+  `AGENTS.md` e passam a citá-las pelo número; fica só o que é próprio de spec, plano e tasks.
+- Seções modificadas: Fluxo de desenvolvimento (push e merge citam a regra 10 do `AGENTS.md`).
 - Localização: o arquivo fica na raiz do repositório; `.specify/memory/constitution.md` é link
   simbólico para ele.
 - Templates dependentes: os do Spec Kit leem `.specify/memory/constitution.md`; nenhum alterado.
@@ -12,7 +13,8 @@ Sync Impact Report
 # Constitution do MeuNegocio360
 
 Esta constitution **não repete** as regras do projeto: ela fixa os princípios inegociáveis e aponta
-para as fontes. Em caso de divergência, valem os documentos citados, nesta ordem:
+para as fontes. As regras de comportamento do [`AGENTS.md`](./AGENTS.md) valem integralmente em
+todas as etapas do Spec Kit e são citadas abaixo pelo número (AGENTS 1 a 10). Em caso de divergência, valem os documentos citados, nesta ordem:
 o requisito em andamento (`docs/requisitos/{backend,frontend}/RF-XX-NNN.md`),
 [`GERAIS.md`](./docs/requisitos/GERAIS.md), [`RNF-BE.md`](./docs/requisitos/backend/RNF-BE.md) ou
 [`RNF-FE.md`](./docs/requisitos/frontend/RNF-FE.md), o [`README.md`](./README.md) e o
@@ -22,10 +24,9 @@ o requisito em andamento (`docs/requisitos/{backend,frontend}/RF-XX-NNN.md`),
 
 ### I. O requisito é a fonte única
 
-Toda spec parte de um arquivo `RF-XX-NNN.md` lido por inteiro, junto com os RNFs que ele destaca.
-O escopo é o da seção "Escopo"; o que está em "Fora do escopo" NÃO entra na spec, no plano nem nas
-tarefas. Onde o requisito for omisso ou conflitar com outro documento ou com o código, a spec marca
-`[NEEDS CLARIFICATION: ...]` e a dúvida vai para uma pessoa: nada é presumido. Decisões sobre
+Toda spec parte de um arquivo `RF-XX-NNN.md` (AGENTS 1). O que está em "Fora do escopo" NÃO entra
+na spec, no plano nem nas tarefas (AGENTS 4). Lacuna ou conflito vira
+`[NEEDS CLARIFICATION: ...]` na spec e pergunta para uma pessoa (AGENTS 3). Decisões sobre
 requisitos ainda não implementados não são tomadas antecipadamente.
 
 ### II. Camadas e *package by feature*
@@ -46,29 +47,25 @@ UTC e dinheiro como decimal em texto, nunca `float` (RNF-033). Mudança incompat
 
 ### IV. Segurança e privacidade (inegociável)
 
-Negado por padrão (RNF-021); toda entrada validada no servidor (RNF-020); erros sem detalhes
-internos (RNF-024); LGPD (RNF-025). Segredos só em variáveis de ambiente: nunca no código, em
-arquivos versionados, em logs ou em prompts (RNF-005, RNF-022). O `.env` não é lido nem versionado.
+Todo plano cobre: negação por padrão (RNF-021), validação de toda entrada no servidor (RNF-020),
+erros sem detalhes internos (RNF-024) e LGPD (RNF-025). Segredos seguem AGENTS 7.
 
 ### V. Dependências mínimas
 
-Só entram as bibliotecas listadas em "Dependências introduzidas" do requisito em andamento
-(RNF-015), com a versão do `pyproject.toml`/`uv.lock`/`package.json`. Nenhuma API de biblioteca é
-inventada: na dúvida, consulta-se a documentação da versão instalada.
+O plano só usa as bibliotecas de "Dependências introduzidas" do requisito (AGENTS 5) e nenhuma
+API não confirmada na versão instalada (AGENTS 6).
 
 ### VI. Testes na fase de testes
 
-Testes automatizados só são exigidos a partir da fase de testes do curso (RNF-016, GERAIS 3.6).
-Até lá, `tasks.md` NÃO inclui tarefas de testes automatizados; os critérios de aceite são
-verificados manualmente (Swagger UI e navegador) e o resultado vai para a descrição do PR.
+Até a fase de testes (AGENTS 9), `tasks.md` NÃO inclui tarefas de testes automatizados: os
+critérios de aceite são verificados manualmente (Swagger UI e navegador) e registrados no PR
+(GERAIS 3.6).
 
 ### VII. Simplicidade e qualidade verificável
 
-Faça só o que o requisito pede: sem funcionalidades, refatorações ou arquivos extras. Código limpo,
-sem código comentado nem morto (RNF-012). Antes de cada commit passam as verificações do
-[README, seção 6.2](./README.md#62-fluxo-de-desenvolvimento-assistido-por-ia):
-`uv run ruff format --check && uv run ruff check` (backend) e `npm run lint && npm run build`
-(frontend), com as regras do `pyproject.toml` e do `eslint.config.js` como fonte única.
+Código limpo, sem código comentado nem morto (RNF-012). Cada fase de `tasks.md` só é commitada
+com as verificações de qualidade do
+[README, seção 6.2](./README.md#62-fluxo-de-desenvolvimento-assistido-por-ia) passando (AGENTS 8).
 
 ## Restrições de stack
 
@@ -81,8 +78,8 @@ Migrations aplicadas nunca são editadas (RNF-BE-20): cria-se uma nova revisão.
 Uma branch e um PR por requisito (GERAIS 2.3, README 6.3), com o nome do campo **Branch** do
 requisito, salvo decisão explícita da pessoa. Commits em Conventional Commits, em inglês e no
 imperativo, citando o ID do requisito (`feat(venda): add sales draft endpoint [RF-BE-007]`).
-O agente nunca faz `git push` nem merge: isso é da pessoa. O PR registra o uso de IA (o que foi
-aceito, ajustado ou rejeitado) e a verificação de cada critério de aceite.
+Push e merge são da pessoa (AGENTS 10). O PR registra o uso de IA e a verificação de cada critério
+de aceite (README 6.3).
 
 ## Governance
 
@@ -91,4 +88,4 @@ prevalecem sobre ela. Toda alteração é feita por PR, com o *Sync Impact Repor
 versão incrementada (MAJOR: princípio removido ou redefinido; MINOR: princípio ou seção nova;
 PATCH: redação). Revisões de PR verificam a conformidade com os princípios acima.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 1.0.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15

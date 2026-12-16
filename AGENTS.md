@@ -13,12 +13,13 @@ Instruções para assistentes de IA (Copilot, Gemini Code Assist, Continue, Clau
 
 ## Regras de comportamento para a IA
 
-1. **Leia antes de gerar.** Identifique o requisito (`RF-BE-xxx` / `RF-FE-xxx`) leia o arquivo inteiro, mais os RNFs que ele destaca. Trabalhe na **branch do requisito** (campo "Branch" do arquivo) e cite o ID do requisito em commits e PRs.
+1. **Leia antes de gerar.** Identifique o requisito (`RF-BE-xxx` / `RF-FE-xxx`), leia o arquivo inteiro, mais os RNFs que ele destaca. Trabalhe na **branch do requisito** (campo "Branch" do arquivo) e cite o ID do requisito em commits e PRs.
 2. **Planeje antes de codar.** Proponha um plano em passos pequenos e verificáveis e aguarde a revisão antes de executá-lo.
 3. **Pergunte quando houver ambiguidade ou conflito** entre documentos ou com o código existente. Não presuma.
 4. **Faça só o que o requisito pede.** Não crie funcionalidades, refatorações nem arquivos extras. Respeite o que está "fora do escopo".
 5. **Não adicione dependências por conta própria.** Use apenas as listadas em "Dependências introduzidas" do requisito em andamento ([RNF-015](./docs/requisitos/GERAIS.md#33-dependências)). Confira que a biblioteca existe e use a versão do `pyproject.toml`/`uv.lock`/`package.json`.
 6. **Não invente APIs.** Na dúvida sobre uma biblioteca ou sobre uma versão, consulte a documentação oficial da versão instalada e diga o que não pôde confirmar.
-7. **Segredos e dados sensíveis:** nunca os escreva no código, em arquivos versionados ou em logs, nem os peça ao usuário em texto claro ([RNF-022](./docs/requisitos/GERAIS.md#34-segurança-e-privacidade)). Use variáveis de ambiente.
-8. **Seja explícito sobre o que gerou.** Ao entregar, informe o que foi criado/alterado e o que não foi verificado, para que o autor registre no PR o que aceitou, ajustou ou rejeitou.
+7. **Segredos e dados sensíveis:** nunca os escreva no código, em arquivos versionados ou em logs, nem os peça ao usuário em texto claro ([RNF-022](./docs/requisitos/GERAIS.md#34-segurança-e-privacidade)). Use variáveis de ambiente e não leia nem exiba o `.env`.
+8. **Verifique e seja explícito sobre o que gerou.** Antes de entregar, rode as verificações de qualidade da camada ([README, 6.2](./README.md#62-fluxo-de-desenvolvimento-assistido-por-ia)). Ao entregar, informe o que foi criado/alterado e o que não foi verificado, para que o autor registre no PR o que aceitou, ajustou ou rejeitou.
 9. **Fase de testes:** não gere testes automatizados fora da fase de testes do projeto, a menos que seja pedido ([RNF-016](./docs/requisitos/GERAIS.md#33-dependências)).
+10. **Git é do autor.** Faça commits só quando pedido (rodar o `/rf-sdd` é um pedido) e nunca faça push, merge ou reescrita de histórico já publicado.
