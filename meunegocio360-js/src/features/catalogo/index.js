@@ -11,6 +11,8 @@ export const PERFIS_CATALOGO = Object.freeze([
 // Seletor reutilizável por vendas, compras e estoque (estoque: tipo="PRODUTO").
 export { ItemCatalogoSelect } from './components/ItemCatalogoSelect.jsx'
 export { TIPO_ITEM } from './tipos.js'
+// Selo "Produto"/"Serviço" para telas que exibem itens (ex.: linhas da venda).
+export { SeloTipo } from './components/SeloTipo.jsx'
 
 // Páginas carregadas sob demanda (RNF-FE-05).
 export const ListaCatalogoPage = lazy(

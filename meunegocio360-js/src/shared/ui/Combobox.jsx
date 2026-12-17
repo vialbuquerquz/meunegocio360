@@ -31,6 +31,9 @@ const MINIMO_DE_CARACTERES = 2
  * @param {boolean} [props.invalid]
  * @param {boolean} [props.disabled]
  * @param {string} [props.mensagemDeErro]  exibida quando `invalid`
+ * @param {import('react').Ref<HTMLInputElement>} [props.ref]  referência do
+ *   campo, para o formulário levar o foco a ele quando inválido (RNF-FE-22)
+ * @param {() => void} [props.onBlur]  chamado ao sair do campo
  */
 export function Combobox({
   value,
@@ -47,6 +50,8 @@ export function Combobox({
   invalid = false,
   disabled = false,
   mensagemDeErro,
+  ref,
+  onBlur,
 }) {
   const id = useId()
   const idLista = `${id}-lista`
@@ -122,10 +127,9 @@ export function Combobox({
         }
         break
       case 'Enter':
-        if (listaVisivel && destacado >= 0) {
-          evento.preventDefault()
-          selecionar(opcoes[destacado])
-        }
+        // Com a busca aberta, Enter nunca envia o formulário em volta.
+        if (aberto && digitado.length > 0) evento.preventDefault()
+        if (listaVisivel && destacado >= 0) selecionar(opcoes[destacado])
         break
       case 'Escape':
         if (aberto) {
@@ -170,7 +174,9 @@ export function Combobox({
         onBlur={() => {
           setAberto(false)
           setDestacado(-1)
+          onBlur?.()
         }}
+        ref={ref}
       />
 
       <ul
